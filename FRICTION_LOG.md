@@ -11,11 +11,11 @@ Every problem hit while building Treasury Keeper with Caatinga, logged as it hap
 | Severity | Count |
 |---|---|
 | Blocker | 0 |
-| High | 1 |
-| Medium | 2 |
+| High | 2 |
+| Medium | 3 |
 | Low | 3 |
 
-**Total time lost:** 37 min
+**Total time lost:** 62 min
 
 ## Entries
 
@@ -87,6 +87,30 @@ Every problem hit while building Treasury Keeper with Caatinga, logged as it hap
 - **Time lost:** 6 min
 - **Workaround:** the service builds its client at runtime with `contract.Client.from()`, keyed by WASM hash. That turned out to be the better design for upgrades anyway: the interface reloads itself when the hash changes.
 - **Suggested fix:** a top-level `bindings: { output, target: "node" | "browser" }`.
+
+### F-007: artifacts have no deployment ledger, so an indexer cannot know where to start
+
+- **When:** 2026-12-12 20:03
+- **Category:** missing feature (artifacts)
+- **Severity:** medium
+- **Command / page:** `caatinga.artifacts.json` (format v2)
+- **What I expected:** the ledger (or transaction hash) of the deploy next to `deployedAt`, so a backend can start reading events exactly at the contract's birth.
+- **What happened:** only an ISO timestamp. With no ledger, the indexer's first run had to scan the whole RPC retention window (120,960 ledgers on testnet) to find the first event of a contract deployed minutes earlier.
+- **Time lost:** 10 min
+- **Workaround:** start at `getHealth().oldestLedger`, or pass `START_LEDGER` by hand after looking the deploy up in an explorer.
+- **Suggested fix:** record `deployLedger` and `deployTxHash` (the Stellar CLI prints both) in every artifact and history entry; same for upgrades.
+
+### F-008: one contract name, one instance: no place for a contract deployed once per tenant
+
+- **When:** 2026-12-13 11:40
+- **Category:** missing feature (lifecycle) / design
+- **Severity:** high
+- **Command / page:** `caatinga.config.ts`, `contracts.<name>`; `caatinga.artifacts.json`
+- **What I expected:** a way to say "this WASM is a template; the app deploys many instances of it" (Truway deploys one `budget-treasury` per organization from its backend) and to track which instances run which code version.
+- **What happened:** each config entry maps to exactly one contract ID per network. Multi-tenant apps (treasuries, vaults, escrows per user) have no representation: the artifact can hold the code version, but not the fleet, so "upgrade everything still on v0.4" cannot be expressed or checked with `ctg status`.
+- **Time lost:** 15 min (designing around it)
+- **Workaround:** use the artifact as the **release manifest** (`ctg build` + upload records the WASM hash) and keep the instance list in the app's database; the backend proposes the upgrade to each instance with the hash read from the artifact.
+- **Suggested fix:** `kind: "template"` contracts with `ctg upload` (install only, record hash) and an optional `instances` registry that `ctg status` can check for code drift.
 
 ## Not Caatinga, but worth knowing (Stellar platform)
 
