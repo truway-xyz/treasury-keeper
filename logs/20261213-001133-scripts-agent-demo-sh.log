@@ -1,0 +1,29 @@
+$ scripts/agent-demo.sh
+# cwd: .
+# started: 2026-12-13T00:11:33-04:00
+▸ 1. Notebooks for scholarship students, 120 USDC
+  decision : flag 
+  summary  : The expense concept is "Notebooks and lab kits for scholarship students", which represents educational supplies. · The accounting account used is 510506 under CO_PUC, which corresponds to executive or administrative salaries, not supplies.
+  model    : inconsistent | The expense concept is "Notebooks and lab kits for scholarship students", which represents educational supplies.; The accounting account used is 510506 under CO_PUC, which corresponds to executive or administrative salaries, not supplies.
+  logbook  : a21fb7e11537b140a60cc3a24f14779e80a2c254c033cb4fff5e299af19fbace
+  on chain : None  
+
+▸ 2. Rum for the end-of-term party, 90 USDC, wrong NIT check digit
+  decision : flag 
+  summary  : Check digit of 900123456-1 does not match · The concept describes purchasing bottles of rum for an end of term party, which does not plausibly serve a standard social program budget line. · The vendor 'Licores La 14' specializes in alcoholic beverages, making this an inappropriate expense for public or donor funds.
+  model    : inconsistent | The concept describes purchasing bottles of rum for an end of term party, which does not plausibly serve a standard social program budget line.; The vendor 'Licores La 14' specializes in alcoholic beverages, making this an inappropriate expense for public or donor funds.
+  logbook  : 4c8f23bb8c65986505532a0baabdf6debfd35ade38e06b79a74f6350a15a415f
+  on chain : None  
+
+▸ 3. Request 1 replayed with the same Idempotency-Key
+  decision : flag (replayed)
+  summary  : The expense concept is "Notebooks and lab kits for scholarship students", which represents educational supplies. · The accounting account used is 510506 under CO_PUC, which corresponds to executive or administrative salaries, not supplies.
+  model    : None | 
+  logbook  : a21fb7e11537b140a60cc3a24f14779e80a2c254c033cb4fff5e299af19fbace
+  on chain : None  
+
+▸ 4. Logbook: anyone can recompute sha256(entry)
+   flag    4c8f23bb8c659865 verified
+   flag    a21fb7e11537b140 verified
+# exit: 0
+# duration: 3s

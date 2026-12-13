@@ -51,6 +51,17 @@ export function openDb(path: string): DatabaseSync {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS agent_runs (
+      idempotency_key TEXT PRIMARY KEY,
+      agent TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      decision TEXT NOT NULL,          -- propose | flag | hold
+      summary TEXT NOT NULL,
+      entry TEXT NOT NULL,             -- the exact JSON that was hashed
+      logbook_hash TEXT NOT NULL,      -- sha256 of canonical(entry); sent on chain as payment_ref
+      proposal_key TEXT,               -- outbox key when the agent proposed
+      created_at TEXT NOT NULL
+    );
   `);
   return db;
 }

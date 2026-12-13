@@ -1,0 +1,29 @@
+$ scripts/agent-demo.sh
+# cwd: .
+# started: 2026-12-13T00:12:01-04:00
+▸ 1. Notebooks for scholarship students, 120 USDC
+  decision : propose 
+  summary  : All 8 checks passed. The expense concept "Notebooks and lab kits for scholarship students" aligns with the accounting account "519530" under the CO_PUC chart.
+  model    : consistent | The expense concept "Notebooks and lab kits for scholarship students" aligns with the accounting account "519530" under the CO_PUC chart.; The vendor "Papeleria El Estudiante" with NIT "800197268-4" is appropriate for supplying notebooks and lab kits.
+  logbook  : da8af0db2d96f5e1ceead1176077fcd8402b6c4cdf3838aec2fbec44e699c6c4
+  on chain : confirmed d55a077eb20c9d6aff32f41aee6ad4a9721f7a9a6e923a00a5dd61ad6c1b505d 
+
+▸ 2. Rum for the end-of-term party, 90 USDC, wrong NIT check digit
+  decision : flag 
+  summary  : Check digit of 900123456-1 does not match · The concept describes purchasing 'Bottles of rum for the end of term party', which does not align with standard social program objectives. · The tax ID check failed because the check digit of '900123456-1' does not match. · Account '519530' is typically used for general operational expenses, not alcoholic beverages for celebrations.
+  model    : inconsistent | The concept describes purchasing 'Bottles of rum for the end of term party', which does not align with standard social program objectives.; The tax ID check failed because the check digit of '900123456-1' does not match.; Account '519530' is typically used for general operational expenses, not alcoholic beverages for celebrations.
+  logbook  : bd35314df2329525bf8ca740fb29873063e5e080aa48559238910315815f7898
+  on chain : None  
+
+▸ 3. Request 1 replayed with the same Idempotency-Key
+  decision : propose (replayed)
+  summary  : All 8 checks passed. The expense concept "Notebooks and lab kits for scholarship students" aligns with the accounting account "519530" under the CO_PUC chart.
+  model    : None | 
+  logbook  : da8af0db2d96f5e1ceead1176077fcd8402b6c4cdf3838aec2fbec44e699c6c4
+  on chain : None  
+
+▸ 4. Logbook: anyone can recompute sha256(entry)
+   flag    bd35314df2329525 verified
+   propose da8af0db2d96f5e1 verified
+# exit: 0
+# duration: 9s

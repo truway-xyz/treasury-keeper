@@ -1,6 +1,8 @@
 import Fastify, { type FastifyReply } from "fastify";
 import type { DatabaseSync } from "node:sqlite";
-import { toAction } from "./actions.js";
+import { bytes32, toAction } from "./actions.js";
+import { canonical, sha256Hex } from "./agents/logbook.js";
+import { reviewReceipt, type Invoice, type Judge } from "./agents/receipts.js";
 import type { ArtifactResolver } from "./artifacts.js";
 import type { Indexer } from "./indexer.js";
 import { IdempotencyConflict, type OutboxRow, type Relayer } from "./relayer.js";
@@ -17,7 +19,8 @@ type Deps = {
   resolver: ArtifactResolver;
   indexer: Indexer;
   relayer: Relayer;
-  signers: { proposer: () => Signer; approver: () => Signer };
+  signers: { proposer: () => Signer; approver: () => Signer; agent?: () => Signer };
+  judge?: Judge & { model?: string };
 };
 
 type Row = { name: string; ledger: number; closed_at: string; tx_hash: string; topics: string; data: string };
@@ -30,7 +33,7 @@ const parse = (r: Row) => ({
   data: JSON.parse(r.data) as Record<string, string>,
 });
 
-export function buildApi({ db, resolver, indexer, relayer, signers }: Deps) {
+export function buildApi({ db, resolver, indexer, relayer, signers, judge }: Deps) {
   const app = Fastify({ logger: false });
 
   const fail = (reply: FastifyReply, error: unknown) => {
@@ -72,6 +75,113 @@ export function buildApi({ db, resolver, indexer, relayer, signers }: Deps) {
   });
 
   /** Budget execution per line: budget, paid, remaining. Built only from events. */
+  /**
+   * Receipts agent. Reviews an expense against its budget line as the ledger
+   * shows it, asks the model whether the purchase fits the line, and, only if
+   * everything passes and `propose` is true, proposes the expense on chain
+   * signed by the agent identity, with the logbook hash as payment reference.
+   * Idempotent per Idempotency-Key: a replay returns the stored review.
+   */
+  app.post<{
+    Body: {
+      expense: { id: string; reference?: string; amount: number; currency: string; concept?: string; category?: string; beneficiary?: string; taxId?: string; invoiceDate?: string; receipt: string };
+      project: string;
+      line: string;
+      source: string;
+      invoice?: Invoice;
+      propose?: boolean;
+    };
+  }>("/agents/receipts/review", async (req, reply) => {
+    try {
+      const key = idemKey(req.headers);
+      const stored = db.prepare("SELECT * FROM agent_runs WHERE idempotency_key = ?").get(key) as Record<string, string> | undefined;
+      if (stored) return { ...runView(stored), replayed: true };
+      const b = req.body ?? ({} as never);
+      if (!b.expense || typeof b.expense.amount !== "number") throw new TypeError("expense.amount (number, in currency units) is required");
+      const hex = (v: string, f: string) => bytes32(v, f).toString("hex");
+      const project = hex(b.project, "project");
+      const lineId = hex(b.line, "line");
+      const receipt = hex(b.expense.receipt, "expense.receipt");
+
+      type LineState = { name: string; chart: string; account: string; currency: string; budget: bigint; paid: bigint };
+      let line = null as LineState | null;
+      for (const e of eventsOf(["budget_set", "expense_recorded", "payment_executed"])) {
+        if (String(e.topics[0]) !== project || e.data.line !== lineId) continue;
+        const prev: LineState | null = line;
+        if (e.name === "budget_set") line = { name: b.line, chart: e.data.chart, account: e.data.account, currency: e.data.currency, budget: BigInt(e.data.budget), paid: prev?.paid ?? 0n };
+        else if (prev) line = { ...prev, paid: BigInt(e.data.line_paid), budget: BigInt(e.data.line_budget) };
+      }
+      const dup = eventsOf(["expense_recorded"]).find((e) => e.data.receipt_hash === receipt);
+      const review = await reviewReceipt(
+        {
+          expense: { ...b.expense, receiptHash: receipt },
+          line: line && { name: line.name, chart: line.chart, account: line.account, currency: line.currency },
+          remaining: line ? Number(line.budget - line.paid) / 1e7 : null,
+          duplicateOf: dup ? `ledger ${dup.ledger}` : null,
+          invoice: b.invoice ?? null,
+        },
+        { judge, model: judge?.model ?? null, agentKey: signers.agent ? signers.agent().publicKey : null },
+      );
+
+      let proposal: OutboxRow | null = null;
+      if (review.decision === "propose" && b.propose) {
+        if (!signers.agent) throw new PermanentError("No AGENT_IDENTITY configured: the agent can review but not propose");
+        const signer = signers.agent();
+        proposal = await relayer.submit({
+          key: `${key}:propose`,
+          contract: CONTRACT,
+          method: "propose",
+          args: {
+            proposer: signer.publicKey,
+            action: toAction({
+              type: "RecordExpense",
+              project: b.project,
+              line: b.line,
+              source: b.source,
+              amount: String(Math.round(b.expense.amount * 1e7)),
+              chart: line!.chart,
+              account: line!.account,
+              receipt,
+              paymentRef: review.logbookHash,
+              payeeRef: b.expense.taxId ?? b.expense.beneficiary ?? "unknown",
+            }),
+          },
+          signer,
+        });
+      }
+      db.prepare(
+        "INSERT INTO agent_runs (idempotency_key, agent, subject, decision, summary, entry, logbook_hash, proposal_key, created_at) VALUES (?, 'receipts', ?, ?, ?, ?, ?, ?, ?)",
+      ).run(key, b.expense.id, review.decision, review.summary, canonical(review.entry), review.logbookHash, proposal ? `${key}:propose` : null, new Date().toISOString());
+      return { ...review, proposal: proposal && publicRow(proposal) };
+    } catch (error) {
+      return fail(reply, error);
+    }
+  });
+
+  /** The agent's logbook. Anyone can recompute sha256(entry) and compare it with logbookHash. */
+  app.get("/agents/runs", async () =>
+    (db.prepare("SELECT * FROM agent_runs ORDER BY created_at DESC LIMIT 100").all() as Record<string, string>[]).map(runView),
+  );
+
+  const runView = (r: Record<string, string>) => {
+    const entry = JSON.parse(r.entry);
+    const proposal = r.proposal_key ? (db.prepare("SELECT * FROM outbox WHERE idempotency_key = ?").get(r.proposal_key) as OutboxRow | undefined) : undefined;
+    return {
+    key: r.idempotency_key,
+    agent: r.agent,
+    subject: r.subject,
+    decision: r.decision,
+    summary: r.summary,
+    checks: entry.checks,
+    judgement: entry.judgement,
+    entry,
+    logbookHash: r.logbook_hash,
+    verified: sha256Hex(r.entry) === r.logbook_hash,
+    proposal: proposal ? publicRow(proposal) : null,
+    createdAt: r.created_at,
+    };
+  };
+
   app.get("/treasury/lines", async () => {
     const lines = new Map<string, Record<string, string>>();
     for (const e of eventsOf(["budget_set", "expense_recorded", "payment_executed"])) {

@@ -11,6 +11,9 @@ export type ServiceConfig = {
   startLedger?: number;
   proposer: string;
   approver: string;
+  agent?: string;
+  geminiKey?: string;
+  geminiModel?: string;
 };
 
 /**
@@ -32,5 +35,9 @@ export async function loadServiceConfig(cwd = process.cwd()): Promise<ServiceCon
     startLedger: process.env.START_LEDGER ? Number(process.env.START_LEDGER) : undefined,
     proposer: process.env.PROPOSER_IDENTITY ?? "truway-admin",
     approver: process.env.APPROVER_IDENTITY ?? "truway-writer",
+    /** Stellar CLI identity holding the contract's Agent role. Unset: the agent reviews but never proposes. */
+    agent: process.env.AGENT_IDENTITY || undefined,
+    geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || undefined,
+    geminiModel: process.env.GEMINI_MODEL || undefined,
   };
 }

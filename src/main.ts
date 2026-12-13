@@ -5,6 +5,7 @@ import { loadServiceConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { Indexer } from "./indexer.js";
 import { Relayer } from "./relayer.js";
+import { geminiJudge } from "./agents/gemini.js";
 import { signerFromKeychain, type Signer } from "./signer.js";
 
 const log = (msg: string, extra: object = {}) =>
@@ -51,7 +52,9 @@ const lazy = (identity: string) => {
   let s: Signer | undefined;
   return () => (s ??= signerFromKeychain(identity, cfg.networkPassphrase));
 };
-const app = buildApi({ db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver) } });
+const app = buildApi({ db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver), agent: cfg.agent ? lazy(cfg.agent) : undefined },
+  judge: cfg.geminiKey ? geminiJudge({ apiKey: cfg.geminiKey, model: cfg.geminiModel }) : undefined,
+});
 
 for (const r of await relayer.recover()) log("recovered in-flight submission", { key: r.idempotency_key, status: r.status });
 indexer.start();
