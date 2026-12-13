@@ -74,6 +74,41 @@ export function toAction(input: In): { tag: string; values: unknown[] } {
           reference: bytes32(input.reference, "reference"),
         }],
       };
+    case "SetAgent": {
+      const allowed = input.allowed;
+      if (!Array.isArray(allowed) || allowed.some((a) => typeof a !== "string")) {
+        throw new TypeError("allowed must be a list of action names, e.g. [\"expense\"]");
+      }
+      const dailyCap = Number(input.dailyCap);
+      if (!Number.isInteger(dailyCap) || dailyCap < 1) throw new TypeError("dailyCap must be a positive integer");
+      return { tag: type, values: [{ agent: str(input.agent, "agent"), policy: { allowed, daily_cap: dailyCap } }] };
+    }
+    case "AllowVault": {
+      const maxBps = Number(input.maxBps);
+      if (!Number.isInteger(maxBps) || maxBps < 0 || maxBps > 10_000) throw new TypeError("maxBps must be 0..10000");
+      return { tag: type, values: [{ vault: str(input.vault, "vault"), max_bps: maxBps }] };
+    }
+    case "Invest":
+      return {
+        tag: type,
+        values: [{
+          project: bytes32(input.project, "project"),
+          source: bytes32(input.source, "source"),
+          vault: str(input.vault, "vault"),
+          amount: amount(input.amount),
+        }],
+      };
+    case "RefundYield":
+      return {
+        tag: type,
+        values: [{
+          project: bytes32(input.project, "project"),
+          source: bytes32(input.source, "source"),
+          to: str(input.to, "to"),
+          amount: amount(input.amount),
+          reference: bytes32(input.reference, "reference"),
+        }],
+      };
     case "Upgrade":
       return { tag: type, values: [bytes32(input.wasmHash, "wasmHash")] };
     default:

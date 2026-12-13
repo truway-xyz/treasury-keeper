@@ -88,3 +88,15 @@ describe("relayer idempotency key", () => {
     expect(Relayer.requestHash(base)).not.toBe(Relayer.requestHash({ ...base, signer: { publicKey: "G2" } }));
   });
 });
+
+describe("v0.5 actions", () => {
+  it("builds agent, vault, invest and refund actions", async () => {
+    const { toAction } = await import("../src/actions.js");
+    const g = "GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX";
+    expect(toAction({ type: "SetAgent", agent: g, allowed: ["expense"], dailyCap: 20 }).values[0]).toMatchObject({ policy: { daily_cap: 20 } });
+    expect(toAction({ type: "AllowVault", vault: "C1", maxBps: 3000 }).values[0]).toMatchObject({ max_bps: 3000 });
+    expect(toAction({ type: "Invest", project: "p", source: "s", vault: "C1", amount: "10" }).tag).toBe("Invest");
+    expect(() => toAction({ type: "AllowVault", vault: "C1", maxBps: 20000 })).toThrow(TypeError);
+    expect(() => toAction({ type: "SetAgent", agent: g, allowed: "expense", dailyCap: 1 })).toThrow(TypeError);
+  });
+});
