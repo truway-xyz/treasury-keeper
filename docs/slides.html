@@ -5,43 +5,51 @@
 <title>Treasury Keeper · Caatinga Bounty 4</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
-  :root { --bg:#000; --ink:#FFF; --tx:#CCC; --mu:#999; --bd:#333; --y:#FFDE00; --ys:#FFDE0026; --tw:#1E42D8; --twl:#5B63E8; --ok:#7BD88F; --red:#F44; }
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root { --bg:#02040a; --win:#0B1220; --ink:#FFF; --tx:#C9D2E6; --mu:#8592AD; --bd:#1c2540; --b:#1E42D8; --bl:#5B63E8; --bs:#437eaf; --ok:#34D399; --pend:#FBBF24; --red:#F87171; }
   * { box-sizing:border-box; margin:0; }
   body { font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
-  .slide { position:absolute; inset:0; padding:9vh 7vw 8vh; display:none; flex-direction:column; gap:3vh;
-    background: radial-gradient(60vw 50vh at 100% 0%, #1E42D82a, transparent 70%), radial-gradient(40vw 40vh at 0% 100%, #FFDE0014, transparent 70%), #000; }
+  .slide { position:absolute; inset:0; padding:11vh 7vw 9vh; display:none; flex-direction:column; gap:3vh; isolation:isolate;
+    background:
+      radial-gradient(55vw 55vh at 95% 0%, rgba(30,66,216,.32), transparent 70%),
+      radial-gradient(45vw 45vh at 0% 100%, rgba(67,126,175,.16), transparent 70%),
+      var(--bg); }
+  .slide::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.5;
+    background-image: radial-gradient(circle, rgba(150,170,220,.22) 1px, transparent 1.4px); background-size:26px 26px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%); }
+  .slide::after { content:""; position:absolute; z-index:-1; right:-6vw; top:8vh; width:62vh; height:62vh; opacity:.07;
+    background:url(assets/huella.svg) center/contain no-repeat; }
   .slide.on { display:flex; }
-  h1 { font-family: Anton, Impact, sans-serif; font-weight:400; font-size:11vh; line-height:.95; letter-spacing:.01em; text-transform:uppercase; }
-  h2 { font-family: Anton, Impact, sans-serif; font-weight:400; font-size:6vh; line-height:1.02; text-transform:uppercase; max-width:80vw; }
-  h1 span, h2 span { color:var(--y); }
-  .kicker { font-family:"JetBrains Mono", Menlo, monospace; font-size:1.8vh; text-transform:uppercase; letter-spacing:.18em; color:var(--y); }
-  .kicker::before { content:"▍"; color:var(--tw); margin-right:.6vh; }
+  h1, h2 { font-family: Outfit, Inter, sans-serif; font-weight:700; letter-spacing:-.025em; }
+  h1 { font-size:11vh; line-height:.98; }
+  h2 { font-size:5.6vh; line-height:1.06; max-width:78vw; }
+  h1 span, h2 span { background: linear-gradient(100deg, var(--bs), var(--bl) 55%, #8fa2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .kicker { font-family:"JetBrains Mono", Menlo, monospace; font-size:1.7vh; text-transform:uppercase; letter-spacing:.18em; color:var(--bl); }
   p, li { font-size:2.4vh; line-height:1.45; color:var(--tx); }
   b { color:var(--ink); }
   ul { padding-left:2.2vh; display:flex; flex-direction:column; gap:1vh; }
-  li::marker { color:var(--y); }
+  li::marker { color:var(--bl); }
   .grid { display:grid; gap:2vh; grid-template-columns:repeat(3,1fr); }
   .grid2 { display:grid; gap:2vh; grid-template-columns:1fr 1fr; }
-  .card { background:#0c0c0c; border:1px solid var(--bd); border-radius:4px; padding:2.4vh; position:relative; }
-  .card::before { content:""; position:absolute; left:0; top:0; width:3px; height:100%; background:var(--tw); }
-  .card h3 { font-family:"JetBrains Mono", Menlo, monospace; font-size:2.1vh; color:var(--ink); margin-bottom:1.2vh; text-transform:uppercase; letter-spacing:.06em; display:flex; align-items:center; gap:1vh; }
+  .card { background: linear-gradient(160deg, rgba(30,66,216,.16), rgba(8,12,28,.7)); border:1px solid var(--bd); border-radius:16px; padding:2.4vh; backdrop-filter: blur(6px); }
+  .card h3 { font-family: Outfit, Inter, sans-serif; font-size:2.4vh; font-weight:600; color:var(--ink); margin-bottom:1.2vh; display:flex; align-items:center; gap:1vh; }
   .card p, .card li { font-size:2vh; }
-  .num { font-family: Anton, Impact, sans-serif; font-size:9vh; color:var(--y); line-height:1; }
-  .tag { font-family:"JetBrains Mono", monospace; font-size:1.4vh; padding:.3vh .9vh; border:1px solid var(--y); color:var(--y); border-radius:2px; text-transform:uppercase; }
+  .num { font-family: Outfit, Inter, sans-serif; font-weight:700; font-size:8.5vh; line-height:1; background: linear-gradient(100deg, var(--bs), var(--bl)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tag { font-family:"JetBrains Mono", monospace; font-size:1.3vh; padding:.35vh 1vh; border-radius:99px; text-transform:uppercase; background:rgba(251,191,36,.12); color:var(--pend); margin-left:auto; }
+  .tag.ok { background:rgba(52,211,153,.12); }
   .ok { color:var(--ok) !important; } .warn { color:var(--red) !important; }
-  table { border-collapse:collapse; width:100%; font-size:2vh; font-family:"JetBrains Mono", monospace; }
-  td, th { text-align:left; padding:1.1vh 1.2vh; border-bottom:1px solid var(--bd); color:var(--tx); }
-  th { color:var(--y); text-transform:uppercase; font-size:1.6vh; letter-spacing:.1em; }
+  table { border-collapse:collapse; width:100%; font-size:2vh; }
+  td, th { text-align:left; padding:1.1vh 1.4vh; border-bottom:1px solid var(--bd); color:var(--tx); }
+  th { color:var(--bl); font-family:"JetBrains Mono", monospace; text-transform:uppercase; font-size:1.5vh; letter-spacing:.12em; }
   .flow { display:flex; align-items:stretch; gap:1vh; }
   .flow .card { flex:1; }
-  .arrow { align-self:center; color:var(--y); font-size:3.4vh; font-family:"JetBrains Mono", monospace; }
-  .ico { width:2.6vh; height:2.6vh; stroke:var(--y); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-  header.brand { position:fixed; top:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; align-items:center; z-index:2; }
-  header.brand img { height:3.6vh; }
-  header.brand .x { font-family:"JetBrains Mono", monospace; color:var(--mu); font-size:1.8vh; margin:0 1.4vh; }
-  footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.5vh; color:var(--mu); text-transform:uppercase; letter-spacing:.12em; }
-  code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.9em; background:var(--ys); padding:.1vh .6vh; border-radius:2px; color:var(--y); }
+  .arrow { align-self:center; color:var(--bl); font-size:3vh; }
+  .ico { width:2.8vh; height:2.8vh; padding:.5vh; border-radius:8px; background:rgba(30,66,216,.35); stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; box-sizing:content-box; }
+  header.brand { position:fixed; top:3.4vh; left:7vw; right:7vw; display:flex; justify-content:space-between; align-items:center; z-index:2; }
+  header.brand img { height:3.4vh; }
+  header.brand .x { color:var(--mu); font-size:2vh; margin:0 1.6vh; }
+  footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.4vh; color:var(--mu); text-transform:uppercase; letter-spacing:.12em; }
+  code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.88em; background:rgba(91,99,232,.18); padding:.1vh .6vh; border-radius:6px; color:#c7ceff; }
 </style>
 </head>
 <body>
