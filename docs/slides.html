@@ -5,68 +5,54 @@
 <title>Treasury Keeper · Caatinga Bounty 4</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
-  :root { --bg:#02040a; --win:#0B1220; --ink:#FFF; --tx:#C9D2E6; --mu:#8592AD; --bd:#1c2540; --b:#1E42D8; --bl:#5B63E8; --bs:#437eaf; --ok:#34D399; --pend:#FBBF24; --red:#F87171; }
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root { --noche:#040B24; --oscuro:#0B1F77; --tinta-azul:#243CA6; --b:#1E42D8; --b5:#3863E7; --luz:#81A2F0; --b50:#F0F4FF; --b100:#D9E5FE;
+          --roto:#F2F2F0; --ink:#111318; --n600:#585B62; --n400:#8F9298; --n200:#D0D1CE; --laton:#C7A667; --ocre:#826A00; --ok:#1F8A5B; --warn:#B4412F; }
   * { box-sizing:border-box; margin:0; }
-  body { font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
-  .slide { position:absolute; inset:0; padding:11vh 7vw 9vh; display:none; flex-direction:column; gap:3vh; isolation:isolate;
-    background:
-      radial-gradient(55vw 55vh at 95% 0%, rgba(30,66,216,.32), transparent 70%),
-      radial-gradient(45vw 45vh at 0% 100%, rgba(67,126,175,.16), transparent 70%),
-      var(--bg); }
-  .slide::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.5;
-    background-image: radial-gradient(circle, rgba(150,170,220,.22) 1px, transparent 1.4px); background-size:26px 26px;
-    mask-image: linear-gradient(180deg, #000 0%, transparent 85%); }
-  .slide::after { content:""; position:absolute; z-index:-1; right:-6vw; top:8vh; width:62vh; height:62vh; opacity:.07;
-    background:url(assets/huella.svg) center/contain no-repeat; }
+  body { font-family: Inter, system-ui, sans-serif; background:var(--roto); color:var(--ink); overflow:hidden; }
+  .slide { position:absolute; inset:0; padding:12vh 7vw 9vh; display:none; flex-direction:column; gap:3vh; isolation:isolate;
+    justify-content:center; align-items:center; text-align:center; background:var(--roto); }
+  .slide::before { content:""; position:absolute; inset:0; z-index:-1; background:url(assets/textura-truway-clara.webp) center/cover no-repeat; opacity:.9; }
+  .slide > * { width:min(86vw, 1500px); }
   .slide.on { display:flex; }
-  h1, h2 { font-family: Outfit, Inter, sans-serif; font-weight:700; letter-spacing:-.025em; }
+  h1, h2 { font-family: Outfit, Inter, sans-serif; font-weight:600; letter-spacing:-.025em; color:var(--ink); }
   h1 { font-size:11vh; line-height:.98; }
-  h2 { font-size:5.6vh; line-height:1.06; max-width:78vw; }
-  h1 span, h2 span { background: linear-gradient(100deg, var(--bs), var(--bl) 55%, #8fa2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .kicker { font-family:"JetBrains Mono", Menlo, monospace; font-size:1.7vh; text-transform:uppercase; letter-spacing:.18em; color:var(--bl); }
-  p, li { font-size:2.4vh; line-height:1.45; color:var(--tx); }
-  b { color:var(--ink); }
-  ul { padding-left:2.2vh; display:flex; flex-direction:column; gap:1vh; }
-  li::marker { color:var(--bl); }
+  h2 { font-size:5.4vh; line-height:1.08; max-width:78vw; margin:0 auto; }
+  h1 span, h2 span { color:var(--b); }
+  .kicker { font-family:"JetBrains Mono", Menlo, monospace; font-size:1.6vh; text-transform:uppercase; letter-spacing:.18em; color:var(--b); }
+  p, li { font-size:2.4vh; line-height:1.45; color:var(--n600); }
+  b { color:var(--ink); font-weight:600; }
+  ul { padding-left:2.2vh; display:flex; flex-direction:column; gap:1vh; text-align:left; }
+  li::marker { color:var(--b); }
   .grid { display:grid; gap:2vh; grid-template-columns:repeat(3,1fr); }
   .grid2 { display:grid; gap:2vh; grid-template-columns:1fr 1fr; }
-  .card { background: linear-gradient(160deg, rgba(30,66,216,.16), rgba(8,12,28,.7)); border:1px solid var(--bd); border-radius:16px; padding:2.4vh; backdrop-filter: blur(6px); }
-  .card h3 { font-family: Outfit, Inter, sans-serif; font-size:2.4vh; font-weight:600; color:var(--ink); margin-bottom:1.2vh; display:flex; align-items:center; gap:1vh; }
+  .card { background:rgba(255,255,255,.82); border:1px solid rgba(17,19,24,.08); border-radius:18px; padding:2.6vh; text-align:left; box-shadow:0 10px 30px -18px rgba(4,11,36,.35); backdrop-filter: blur(8px); }
+  .card h3 { font-family: Outfit, Inter, sans-serif; font-size:2.4vh; font-weight:600; color:var(--ink); margin-bottom:1.2vh; display:flex; align-items:center; gap:1.1vh; }
   .card p, .card li { font-size:2vh; }
-  .num { font-family: Outfit, Inter, sans-serif; font-weight:700; font-size:8.5vh; line-height:1; background: linear-gradient(100deg, var(--bs), var(--bl)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .tag { font-family:"JetBrains Mono", monospace; font-size:1.3vh; padding:.35vh 1vh; border-radius:99px; text-transform:uppercase; background:rgba(251,191,36,.12); color:var(--pend); margin-left:auto; }
-  .tag.ok { background:rgba(52,211,153,.12); }
-  .ok { color:var(--ok) !important; } .warn { color:var(--red) !important; }
-  table { border-collapse:collapse; width:100%; font-size:2vh; }
-  td, th { text-align:left; padding:1.1vh 1.4vh; border-bottom:1px solid var(--bd); color:var(--tx); }
-  th { color:var(--bl); font-family:"JetBrains Mono", monospace; text-transform:uppercase; font-size:1.5vh; letter-spacing:.12em; }
+  .num { font-family: Outfit, Inter, sans-serif; font-weight:600; font-size:8vh; line-height:1; color:var(--b); }
+  .tag { font-family:"JetBrains Mono", monospace; font-size:1.3vh; padding:.35vh 1vh; border-radius:99px; text-transform:uppercase; background:#FAF5E8; color:var(--ocre); margin-left:auto; }
+  .tag.ok { background:#E3F4EC; color:var(--ok); }
+  .ok { color:var(--ok) !important; } .warn { color:var(--warn) !important; }
+  table { border-collapse:collapse; width:100%; font-size:2vh; text-align:left; background:rgba(255,255,255,.82); border-radius:18px; overflow:hidden; box-shadow:0 10px 30px -18px rgba(4,11,36,.35); }
+  td, th { padding:1.2vh 1.6vh; border-bottom:1px solid rgba(17,19,24,.07); color:var(--n600); }
+  th { color:var(--b); font-family:"JetBrains Mono", monospace; text-transform:uppercase; font-size:1.4vh; letter-spacing:.12em; background:var(--b50); }
   .flow { display:flex; align-items:stretch; gap:1vh; }
   .flow .card { flex:1; }
-  .arrow { align-self:center; color:var(--bl); font-size:3vh; }
-  .ico { width:2.8vh; height:2.8vh; padding:.5vh; border-radius:8px; background:rgba(30,66,216,.35); stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; box-sizing:content-box; }
-  header.brand { position:fixed; top:3.4vh; left:7vw; right:7vw; display:flex; justify-content:space-between; align-items:center; z-index:2; }
-  header.brand img { height:3.4vh; }
-  header.brand .x { color:var(--mu); font-size:2vh; margin:0 1.6vh; }
-  footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.4vh; color:var(--mu); text-transform:uppercase; letter-spacing:.12em; }
-  code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.88em; background:rgba(91,99,232,.18); padding:.1vh .6vh; border-radius:6px; color:#c7ceff; }
-
-  .slide { justify-content:center; align-items:center; text-align:center; }
-  .slide > * { width:min(86vw, 1500px); }
-  .slide::before { background-image: radial-gradient(circle, rgba(150,170,220,.22) 1px, transparent 1.4px), url(assets/textura-truway.webp); background-size:26px 26px, cover; opacity:.42; }
-  h2 { margin:0 auto; }
-  .card { text-align:left; }
-  .card h3 { justify-content:flex-start; }
-  ul { text-align:left; }
+  .arrow { align-self:center; color:var(--b); font-size:3vh; }
+  .ico { width:2.6vh; height:2.6vh; padding:.6vh; border-radius:10px; background:var(--b); stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; box-sizing:content-box; }
   .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:2vh; }
-  .photos figure { margin:0; border-radius:16px; overflow:hidden; border:1px solid var(--bd); position:relative; height:24vh; }
+  .photos figure { margin:0; border-radius:18px; overflow:hidden; position:relative; height:24vh; box-shadow:0 14px 34px -18px rgba(4,11,36,.5); }
   .photos img { width:100%; height:100%; object-fit:cover; display:block; }
-  .photos figcaption { position:absolute; left:0; right:0; bottom:0; padding:1.2vh 1.4vh; font-size:1.8vh; color:#fff; text-align:left; background:linear-gradient(180deg, rgba(4,11,36,0), rgba(4,11,36,.9)); }
-  table { text-align:left; }
+  .photos figcaption { position:absolute; left:0; right:0; bottom:0; padding:1.2vh 1.6vh; font-size:1.8vh; color:#fff; text-align:left; background:linear-gradient(180deg, rgba(4,11,36,0), rgba(4,11,36,.85)); }
+  header.brand { position:fixed; top:3.6vh; left:7vw; right:7vw; display:flex; justify-content:space-between; align-items:center; z-index:2; }
+  header.brand img { height:3.4vh; }
+  header.brand .x { color:var(--n400); font-size:2vh; margin:0 1.6vh; }
+  footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.4vh; color:var(--n400); text-transform:uppercase; letter-spacing:.12em; }
+  code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.88em; background:var(--b50); padding:.1vh .6vh; border-radius:6px; color:var(--tinta-azul); }
 </style>
 </head>
 <body>
-<header class="brand"><span style="display:flex;align-items:center"><img src="assets/truway.svg" alt="Truway"><span class="x">×</span><img src="assets/caatinga.png" alt="Caatinga" style="height:4.4vh"></span><span class="kicker" style="font-size:1.5vh">Bounty 4 · Backend, Automation &amp; Agents</span></header>
+<header class="brand"><span style="display:flex;align-items:center"><img src="assets/truway.svg" alt="Truway"><span class="x">×</span><img src="assets/caatinga.png" alt="Caatinga" style="height:4.4vh;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))"></span><span class="kicker" style="font-size:1.5vh">Bounty 4 · Backend, Automation &amp; Agents</span></header>
 
 <section class="slide on">
   <div class="kicker">Caatinga Bounty 4 · Backend, Automation &amp; Agents</div>
@@ -141,7 +127,7 @@
   <div class="kicker">Caatinga friction</div>
   <h2><span>10</span> friction entries · <span>82</span> min lost</h2>
   <div class="grid2">
-    <div class="card"><h3 class="warn"><svg class="ico" viewBox="0 0 24 24" style="background:rgba(248,113,113,.3)"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h0"/></svg>High</h3><ul><li><b>F-005</b> <code>ctg upgrade</code> assumes one admin calls <code>upgrade()</code>; multisig contracts cannot use it</li><li><b>F-008</b> one name = one instance; no model for a contract deployed per tenant</li></ul></div>
+    <div class="card"><h3 class="warn"><svg class="ico" viewBox="0 0 24 24" style="background:#B4412F"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h0"/></svg>High</h3><ul><li><b>F-005</b> <code>ctg upgrade</code> assumes one admin calls <code>upgrade()</code>; multisig contracts cannot use it</li><li><b>F-008</b> one name = one instance; no model for a contract deployed per tenant</li></ul></div>
     <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Medium and low</h3><ul><li>F-001/F-002 doctor and deploy need an artifacts file that nothing creates</li><li>F-003 no env placeholders in deployArgs</li><li>F-009 <code>ctg status</code> hides local WASM drift that <code>inspect</code> shows</li><li>F-010 governed upgrade had to be assembled from core functions</li></ul></div>
   </div>
   <p><b>What worked:</b> core exports compose cleanly; artifacts v2 + a file watcher is the whole release resolver.</p>
