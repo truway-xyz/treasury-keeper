@@ -1,10 +1,73 @@
+<p align="center">
+  <img src="docs/assets/truway.svg" alt="Truway" height="44">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/caatinga.png" alt="Caatinga" height="52">
+</p>
+
 # Treasury Keeper
 
-A backend service for [Proof of Spend](https://github.com/truway-xyz/soroban-contracts) treasuries on Stellar. It follows a `budget-treasury` contract, turns its events into a queryable budget-execution API, and sends governed transactions exactly once. Contract IDs come only from Caatinga deployment artifacts, so the service keeps working when the contract is upgraded or redeployed.
+**A backend and AI agents for public-money treasuries on Soroban, deployed and versioned with Caatinga, shipped as an update to [Truway](https://truway.xyz).**
 
-Built by [Truway](https://truway.xyz) for the Caatinga *Backend, Automation & Agents* bounty.
+Entry for the Caatinga *Backend, Automation & Agents* bounty.
 
-## What it does
+| | |
+|---|---|
+| Video (3 min) | Coming soon: narrated walkthrough with live terminal and app footage |
+| Slides | [`submission/treasury-keeper-slides.pdf`](submission/treasury-keeper-slides.pdf) |
+| Friction log | [`FRICTION_LOG.md`](FRICTION_LOG.md) · [PDF](submission/caatinga-friction-log.pdf) |
+| Contracts (v0.5) | [`truway-xyz/soroban-contracts` @ `feat/treasury-v05-agents`](https://github.com/truway-xyz/soroban-contracts/tree/feat/treasury-v05-agents) |
+
+## How it meets the bounty
+
+| Rule | Evidence |
+|---|---|
+| Deploy at least one contract with Caatinga | `budget_treasury` and `reserve_vault` deployed with `ctg build` + `ctg deploy`. Config: [`caatinga.config.ts`](caatinga.config.ts). Artifacts: [`caatinga.artifacts.json`](caatinga.artifacts.json) |
+| Resolve contract IDs from artifacts | [`src/artifacts.ts`](src/artifacts.ts) reads and watches the artifacts file and classifies each change as upgrade, redeploy or new contract. No contract ID lives in code or `.env` |
+| Keep operating after an upgrade | The testnet treasury went from v0.4 to v0.5 through a two-person proposal **while the service was running**: [`scripts/governed-upgrade.ts`](scripts/governed-upgrade.ts), [approval transaction](https://stellar.expert/explorer/testnet/tx/62d73fcc0b3ca0d4aef23129c1a05a7614c5c9f12fee5f0602a8a4fa40f404d2), [run log](logs/20261212-212927-pnpm-s-upgrade-governed.log) |
+| Errors, retries, idempotency | [`src/relayer.ts`](src/relayer.ts) (idempotency keys, write-ahead envelope, crash reconciliation) and [`src/retry.ts`](src/retry.ts) (transient-only retries with jittered backoff). See [Failure handling](#failure-handling) |
+| Safe key handling | Keys stay in the Stellar CLI keychain. See [Key management](#key-management) |
+| Runnable backend | See [Run it](#run-it) |
+
+## Live on testnet
+
+| What | Link |
+|---|---|
+| Treasury (`budget_treasury`, v0.5) | [`CBMXLPGY…ITO4D`](https://stellar.expert/explorer/testnet/contract/CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D) |
+| Reserve vault (SEP-56) | [`CD2MUFXV…U6R6W`](https://stellar.expert/explorer/testnet/contract/CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W) |
+| Upgrade approved by the second admin | [`62d73fcc…`](https://stellar.expert/explorer/testnet/tx/62d73fcc0b3ca0d4aef23129c1a05a7614c5c9f12fee5f0602a8a4fa40f404d2) |
+| Receipts agent proposing an expense with its own key | [`e9ad40a7…`](https://stellar.expert/explorer/testnet/tx/e9ad40a7872d0bea711e03bf7dae9b7d631026da7acf9fa1737cc4212aab194a) |
+
+## AI agents: they propose, people approve
+
+Contract v0.5 adds an **Agent** role. An agent has its own key, may only propose the actions it was granted, within a daily cap the contract enforces, and its signature is refused on `approve`. Granting the role is itself a proposal that a second admin approves.
+
+The **receipts agent** runs inside Truway's backend. For each expense it:
+
+1. reads the remaining budget of the line from the ledger,
+2. checks duplicate receipts, the Colombian tax ID check digit and the invoice date,
+3. asks Gemini whether the purchase fits the budget line,
+4. proposes the expense with its own key only if everything passes; otherwise it flags it with reasons for a person.
+
+Each decision is stored with the SHA-256 of its canonical JSON (its logbook hash).
+
+## Failure handling
+
+| Scenario | Result |
+|---|---|
+| Same request replayed with the same `Idempotency-Key` | Stored result returned, no second transaction |
+| Same key, different body | `422` |
+| Approving twice | `409` with the contract error `InvalidState` |
+| Indexer started on an empty database | Full state rebuilt in about 20 s, no duplicates |
+| Upgrade script crashed mid-run, then rerun | Same proposal reused, no duplicate ([log](logs/20261212-212911-pnpm-s-upgrade-governed.log)) |
+| Expense above the on-chain balance | Flagged by the agent, not proposed |
+
+Every command's raw output is in [`logs/`](logs/) with its exit code and duration.
+
+## Caatinga friction
+
+10 entries (2 high, 5 medium, 3 low), 82 minutes lost. The two high ones: `ctg upgrade` assumes a single admin calling `upgrade()` (F-005), and one contract name maps to one instance, with no model for a contract deployed per tenant (F-008). Full log with suggested fixes: [`FRICTION_LOG.md`](FRICTION_LOG.md).
+
+## Service components
 
 | Component | Role |
 |---|---|
