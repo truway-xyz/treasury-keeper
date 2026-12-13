@@ -1,0 +1,11 @@
+$ pnpm typecheck
+# cwd: .
+# started: 2026-12-12T20:02:14-04:00
+Already up to date
+Done in 302ms using pnpm v11.4.0
+$ tsc --noEmit
+caatinga.config.ts(18,5): error TS2741: Property 'dependsOn' is missing in type '{ path: string; wasm: string; deployArgs: { admins: string; token: string; token_symbol: string; }; }' but required in type '{ path: string; wasm: string; dependsOn: string[]; deployArgs: Record<string, string | number | boolean>; buildFeatures?: string[] | undefined; }'.
+src/signer.ts(2,19): error TS2305: Module '"@stellar/stellar-sdk"' has no exported member 'basicNodeSigner'.
+[ELIFECYCLE] Command failed with exit code 2.
+# exit: 2
+# duration: 2s

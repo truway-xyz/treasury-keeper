@@ -1,0 +1,15 @@
+$ pnpm -s test
+# cwd: .
+# started: 2026-12-12T20:04:15-04:00
+
+ RUN  v3.2.7 .
+
+ ✓ test/core.test.ts (9 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  20:04:16
+   Duration  560ms (transform 54ms, setup 0ms, collect 141ms, tests 9ms, environment 0ms, prepare 60ms)
+
+# exit: 0
+# duration: 2s

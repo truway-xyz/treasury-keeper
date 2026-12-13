@@ -1,0 +1,69 @@
+import { rpc } from "@stellar/stellar-sdk";
+import { buildApi } from "./api.js";
+import { ArtifactResolver } from "./artifacts.js";
+import { loadServiceConfig } from "./config.js";
+import { openDb } from "./db.js";
+import { Indexer } from "./indexer.js";
+import { Relayer } from "./relayer.js";
+import { signerFromKeychain, type Signer } from "./signer.js";
+
+const log = (msg: string, extra: object = {}) =>
+  console.log(JSON.stringify({ t: new Date().toISOString(), msg, ...extra }, (_k, v) => (v instanceof Error ? v.message : v)));
+
+const cfg = await loadServiceConfig();
+const db = openDb(cfg.dbPath);
+const resolver = new ArtifactResolver(cfg.cwd, cfg.network);
+for (const c of await resolver.load()) log("contract resolved from artifacts", c.after);
+resolver.watch();
+
+const server = new rpc.Server(cfg.rpcUrl, { allowHttp: cfg.rpcUrl.startsWith("http://") });
+const relayer = new Relayer(db, server, resolver, cfg, log);
+const indexer = new Indexer(db, server, resolver, {
+  intervalMs: cfg.pollMs,
+  contracts: ["budget_treasury"],
+  startLedger: cfg.startLedger,
+});
+
+resolver.on("change", (change) => {
+  log(`artifact ${change.kind}`, { contract: change.after.name, before: change.before, after: change.after });
+  relayer.invalidate(); // next call loads the interface of the new code
+});
+resolver.on("error", (error) => log("artifact file unreadable, keeping last good IDs", { error }));
+
+indexer.on("event", (e) => {
+  log("event", { name: e.name, ledger: e.ledger, tx: e.txHash });
+  if (e.name === "contract_upgraded") {
+    const hash = (e.data as { wasm_hash: string }).wasm_hash;
+    const known = resolver.get("budget_treasury").wasmHash;
+    relayer.invalidate();
+    log("contract upgraded on the ledger", {
+      wasmHash: hash,
+      artifactWasmHash: known,
+      artifactInSync: hash === known,
+    });
+  }
+});
+indexer.on("retry", (r) => log("rpc retry", { op: r.op, attempt: r.attempt, delayMs: r.delayMs, error: r.error }));
+indexer.on("failure", (error) => log("indexer degraded, will resume from stored cursor", { error }));
+indexer.on("gap", (g) => log("retention gap recorded", g));
+
+const lazy = (identity: string) => {
+  let s: Signer | undefined;
+  return () => (s ??= signerFromKeychain(identity, cfg.networkPassphrase));
+};
+const app = buildApi({ db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver) } });
+
+for (const r of await relayer.recover()) log("recovered in-flight submission", { key: r.idempotency_key, status: r.status });
+indexer.start();
+await app.listen({ port: cfg.port, host: "127.0.0.1" });
+log("treasury-keeper listening", { port: cfg.port, network: cfg.network, rpc: cfg.rpcUrl });
+
+const shutdown = async () => {
+  indexer.stop();
+  resolver.close();
+  await app.close();
+  db.close();
+  process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

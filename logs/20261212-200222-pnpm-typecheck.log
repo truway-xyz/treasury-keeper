@@ -1,0 +1,8 @@
+$ pnpm typecheck
+# cwd: .
+# started: 2026-12-12T20:02:22-04:00
+Already up to date
+Done in 301ms using pnpm v11.4.0
+$ tsc --noEmit
+# exit: 0
+# duration: 2s

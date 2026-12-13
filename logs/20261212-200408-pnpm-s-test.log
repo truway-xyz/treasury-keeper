@@ -1,0 +1,47 @@
+$ pnpm -s test
+# cwd: .
+# started: 2026-12-12T20:04:08-04:00
+
+ RUN  v3.2.7 .
+
+ ❯ test/core.test.ts (9 tests | 1 failed) 13ms
+   ✓ retry policy > retries transient failures and then succeeds 1ms
+   ✓ retry policy > never retries a contract rejection 1ms
+   ✓ retry policy > classifies errors 0ms
+   ✓ actions > hashes labels and keeps hex ids 1ms
+   ✓ actions > refuses floats for money 0ms
+   ✓ actions > builds the Upgrade variant 0ms
+   ✓ indexer storage > replaying a page never duplicates events 4ms
+   × indexer storage > reads the ledger out of an RPC cursor 5ms
+     → expected 6178332 to be 6178313 // Object.is equality
+   ✓ relayer idempotency key > binds a key to its body and signer 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/core.test.ts > indexer storage > reads the ledger out of an RPC cursor
+AssertionError: expected 6178332 to be 6178313 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 6178313[39m
+[31m+ 6178332[39m
+
+ ❯ test/core.test.ts:79:60
+     77| 
+     78|   it("reads the ledger out of an RPC cursor", () => {
+     79|     expect(cursorLedger("0026535738178797567-4294967295")).toBe(617831…
+       |                                                            ^
+     80|   });
+     81| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  20:04:10
+   Duration  597ms (transform 57ms, setup 0ms, collect 165ms, tests 13ms, environment 0ms, prepare 75ms)
+
+# exit: 1
+# duration: 3s

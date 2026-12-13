@@ -1,0 +1,58 @@
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+/**
+ * One SQLite file holds the indexer cursor, the indexed events and the relayer
+ * outbox. Keeping them in the same database lets the indexer store a page of
+ * events and advance its cursor in a single transaction: a crash can never
+ * leave events stored without the cursor, or the cursor moved past lost events.
+ */
+export function openDb(path: string): DatabaseSync {
+  if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
+  const db = new DatabaseSync(path);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS cursors (
+      contract_id TEXT PRIMARY KEY,
+      rpc_cursor TEXT,
+      last_ledger INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,             -- RPC event id: unique per event on the network
+      contract_id TEXT NOT NULL,
+      name TEXT NOT NULL,              -- first topic, e.g. payment_executed
+      ledger INTEGER NOT NULL,
+      closed_at TEXT NOT NULL,
+      tx_hash TEXT NOT NULL,
+      topics TEXT NOT NULL,            -- JSON
+      data TEXT NOT NULL,              -- JSON
+      wasm_hash TEXT                   -- code version the event was emitted under, when known
+    );
+    CREATE INDEX IF NOT EXISTS events_by_name ON events (contract_id, name, ledger);
+    CREATE TABLE IF NOT EXISTS gaps (
+      contract_id TEXT NOT NULL,
+      from_ledger INTEGER NOT NULL,
+      to_ledger INTEGER NOT NULL,
+      detected_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS outbox (
+      idempotency_key TEXT PRIMARY KEY,
+      request_hash TEXT NOT NULL,      -- same key with a different body is refused
+      method TEXT NOT NULL,
+      contract_id TEXT NOT NULL,
+      status TEXT NOT NULL,            -- pending | submitted | confirmed | failed
+      tx_hash TEXT,
+      envelope TEXT,                   -- signed XDR, kept so a crash resends the same transaction
+      result TEXT,
+      error TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  return db;
+}
+
+export const now = () => new Date().toISOString();
