@@ -60,6 +60,7 @@ Each decision is stored with the SHA-256 of its canonical JSON (its logbook hash
 | Indexer started on an empty database | Full state rebuilt in about 20 s, no duplicates |
 | Upgrade script crashed mid-run, then rerun | Same proposal reused, no duplicate ([log](logs/20261212-212911-pnpm-s-upgrade-governed.log)) |
 | Expense above the on-chain balance | Flagged by the agent, not proposed |
+| Liquor charged to the transport line, wrong NIT check digit | Gemini: `inconsistent`; the agent flags it with three reasons and proposes nothing |
 
 Every command's raw output is in [`logs/`](logs/) with its exit code and duration.
 
