@@ -114,9 +114,11 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
     const rows = db
       .prepare(
         `SELECT o.result, k.project, k.source, k.run_key, k.plan FROM outbox o
-           JOIN keeper_runs k ON o.idempotency_key = k.run_key || ':invest' WHERE o.status = 'confirmed'`,
+           JOIN keeper_runs k ON o.idempotency_key = k.run_key || ':invest'
+          WHERE o.status = 'confirmed' AND o.contract_id = ?`,
       )
-      .all() as { result: string; project: string; source: string; run_key: string; plan: string }[];
+      // Proposal ids restart at 1 on every deployment: match on the live contract only.
+      .all(resolver.get(CONTRACT).contractId) as { result: string; project: string; source: string; run_key: string; plan: string }[];
     for (const r of rows) {
       const step = (JSON.parse(r.plan) as { steps: { kind: string; amount: string }[] }).steps.find((x) => x.kind === "invest");
       byKeeper.set(String(JSON.parse(r.result)), { amount: step?.amount ?? "0", project: r.project, source: r.source, runKey: r.run_key });

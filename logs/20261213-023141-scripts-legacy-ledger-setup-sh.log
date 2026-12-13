@@ -1,0 +1,37 @@
+$ scripts/legacy-ledger-setup.sh
+# cwd: .
+# started: 2026-12-13T02:31:41-04:00
+treasury CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G
+vault    CBQCPRKA5PRFADH3DJV2GSJIUPXKZZV3B3RY2Y27D4OY3URQUNZ6IIFD (from artifacts)
+agent    GDPP5HPS25CVW4VXPNJ3XRURJROGCLRUWBUZQKQ2QMVMZQ56RXWRJOW5
+▸ allow-vault: proposal 1
+  approved: confirmed d950d0544c5b75e508a896f06e32a65c287e161a7d9c49dbd9d929e6d34efdea
+▸ grant-agent: proposal 2
+  approved: confirmed b6dda434c3e17c818f6cd3fd9609c58e50da94c8c7242f515b8413ea6b274695
+▸ fund: BAF disburses 1,151.92 USD
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 55294f155405c7c4fd3d9ad7ce452a25bed34e18f92ac0c28a68935bc206c7ce
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/55294f155405c7c4fd3d9ad7ce452a25bed34e18f92ac0c28a68935bc206c7ce
+📅 CDQHJRROQMDGXBS6BCYGEZOIYC6W5EVRG4LCBRDHNEGAOHIKWNUGCOY5 - Success - Event: [{"symbol":"transfer"},{"address":"GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX"},{"address":"CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G"},{"string":"USD:GAUJZOIXQYPN4TULTAGWGKBK63O62SJPVQSEQ75KILKY2ZLRDAR36HXG"}] = {"i128":"11519200000"}
+📅 CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G - Success - Event: ProjectFunded (project_funded), project: "b7a402914e72f6713af11ad02b51ecbd1169d8a23f932f9974e13c4fa589de65", source: "e8c4cfbf6bd0343c951de9ffbcb29bc8accf6d042d71277e3f48d85488718ae3", from: "GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX", amount: "11519200000", funds: "11519200000"
+"11519200000"
+▸ budget-39fc0ffc: proposal 3
+  approved: confirmed a2b5be7bb7dc23588b70be0185358cfff54704666a346408e32457ff97eab861
+▸ budget-b1799308: proposal 4
+  approved: confirmed 5ae108403fda26020e0633959f57a0ec7153f9d6ff6c714da0ff5ebdcf0fb27d
+▸ budget-4763b8aa: proposal {'idempotency_key': 'll-1797143501-budget-4763b8aa', 'request_hash': 'ed91a45cc78c57efa5d03b62294b8bb4737cc5f16d99b6fcddd3d03de46a858d', 'method': 'propose', 'contract_id': 'CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G', 'status': 'failed', 'tx_hash': '9f53af38617428956642cbdc48132fb05db832b67d287fcb41074b1985aec7ce', 'result': None, 'error': 'Transaction failed on the ledger.', 'attempts': 1, 'created_at': '2026-12-13T06:32:29.094Z', 'updated_at': '2026-12-13T06:32:33.993Z'}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+# exit: 1
+# duration: 53s

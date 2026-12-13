@@ -116,9 +116,9 @@ export class YieldKeeper {
     const rows = this.db
       .prepare(
         `SELECT o.result FROM outbox o JOIN keeper_runs k ON o.idempotency_key = k.run_key || ':invest'
-          WHERE o.status = 'confirmed' AND k.project = ? AND k.source = ?`,
+          WHERE o.status = 'confirmed' AND o.contract_id = ? AND k.project = ? AND k.source = ?`,
       )
-      .all(f.project, f.source) as { result: string }[];
+      .all(contractId, f.project, f.source) as { result: string }[];
     return rows.map((r) => String(JSON.parse(r.result))).filter((id) => !decided.has(id));
   }
 
@@ -251,7 +251,11 @@ export class YieldKeeper {
     };
   }
 
+  /** Runs against the live reserve; older deployments keep their logbook but drop out of view. */
   runs(limit = 50) {
-    return (this.db.prepare("SELECT * FROM keeper_runs ORDER BY created_at DESC LIMIT ?").all(limit) as Record<string, string>[]).map((r) => this.view(r));
+    const vault = this.resolver.get(VAULT).contractId;
+    return (this.db
+      .prepare("SELECT * FROM keeper_runs WHERE vault = ? ORDER BY created_at DESC LIMIT ?")
+      .all(vault, limit) as Record<string, string>[]).map((r) => this.view(r));
   }
 }

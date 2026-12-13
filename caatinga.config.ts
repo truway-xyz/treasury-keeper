@@ -7,6 +7,12 @@ const CONTRACTS = "./vendor/soroban-contracts";
 // Circle USDC on testnet (Stellar Asset Contract of USDC:GBBD47IF...).
 const USDC_TESTNET = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 
+// The asset the treasury and its reserve hold. Defaults to Circle USDC; the
+// demo uses a self-issued test dollar so it can run real budgets (Circle's
+// faucet hands out 20 USDC at a time). Set both or neither.
+const TOKEN = process.env.TREASURY_TOKEN || USDC_TESTNET;
+const TOKEN_SYMBOL = process.env.TREASURY_TOKEN_SYMBOL || "USDC";
+
 // Caatinga only interpolates ${source.address} and ${contracts.X.contractId},
 // so the second admin comes from the environment (a public G... address).
 const SECOND_ADMIN = process.env.TREASURY_SECOND_ADMIN ?? "";
@@ -24,8 +30,8 @@ export default defineConfig({
       // change can never be the one who approves it.
       deployArgs: {
         admins: `["\${source.address}","${SECOND_ADMIN}"]`,
-        token: USDC_TESTNET,
-        token_symbol: "USDC",
+        token: TOKEN,
+        token_symbol: TOKEN_SYMBOL,
       },
     },
     // Testnet-only SEP-56 vault for the treasury's reserve. On mainnet the
@@ -34,7 +40,7 @@ export default defineConfig({
       path: `${CONTRACTS}/contracts/reserve-vault`,
       wasm: `${CONTRACTS}/target/wasm32v1-none/release/reserve_vault.wasm`,
       dependsOn: [],
-      deployArgs: { asset: USDC_TESTNET },
+      deployArgs: { asset: TOKEN },
     },
   },
   networks: {
