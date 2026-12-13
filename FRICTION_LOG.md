@@ -12,10 +12,10 @@ Every problem hit while building Treasury Keeper with Caatinga, logged as it hap
 |---|---|
 | Blocker | 0 |
 | High | 2 |
-| Medium | 3 |
+| Medium | 5 |
 | Low | 3 |
 
-**Total time lost:** 62 min
+**Total time lost:** 82 min
 
 ## Entries
 
@@ -112,6 +112,30 @@ Every problem hit while building Treasury Keeper with Caatinga, logged as it hap
 - **Workaround:** use the artifact as the **release manifest** (`ctg build` + upload records the WASM hash) and keep the instance list in the app's database; the backend proposes the upgrade to each instance with the hash read from the artifact.
 - **Suggested fix:** `kind: "template"` contracts with `ctg upload` (install only, record hash) and an optional `instances` registry that `ctg status` can check for code drift.
 
+### F-009: `ctg status` stays green while the local WASM no longer matches the deployed one
+
+- **When:** 2026-12-13 16:27
+- **Category:** DX / drift detection
+- **Severity:** medium
+- **Command / page:** `ctg status` vs `ctg inspect budget_treasury` (logs `20261212-212652-*`, `20261212-212657-*`)
+- **What I expected:** after rebuilding v0.5 of the contract, `ctg status` (the command you run before a demo) to say "local code differs from what is deployed".
+- **What happened:** `ctg status` printed no warning. Only `ctg inspect` showed `Local WASM: differs or missing` with both hashes. `evaluateWasmDrift` exists in `@caatinga/core`, so the check is there, it just is not surfaced in the overview.
+- **Time lost:** 5 min
+- **Workaround:** run `ctg inspect <contract>` per contract before deploying.
+- **Suggested fix:** show WASM drift in `ctg status`, one line per contract, and exit non-zero with `--strict` so CI can gate on it.
+
+### F-010: a governed (multisig) upgrade has to be assembled by hand from core functions
+
+- **When:** 2026-12-13 16:29
+- **Category:** missing feature (lifecycle) / follow-up of F-005
+- **Severity:** medium
+- **Command / page:** `scripts/governed-upgrade.ts` (logs `20261212-212911-*`, `20261212-212927-*`)
+- **What I expected:** a supported way to say "install this WASM and record that the contract now runs it", leaving the actual switch to the contract's own governance (here: one admin proposes, a second one approves).
+- **What happened:** there is no `ctg upload` (install only) and no `ctg record-upgrade`. The script composes `uploadWasm`, our relayer, a ledger read of the instance executable, then `updateArtifact({ supersedeReason: "upgrade", upgradeType: "in-place" })` + `writeArtifacts`. It works, and the core exports made it possible in about 60 lines, but every team with a multisig or DAO-governed contract will write the same script.
+- **Time lost:** 15 min (one of them on my own bug: an empty JSON body on the approve call; the rerun reused the same idempotency key and did not create a second proposal)
+- **Workaround:** the script above. Result on testnet: proposal 2, approve tx `62d73fcc0b3ca0d4aef23129c1a05a7614c5c9f12fee5f0602a8a4fa40f404d2`, `version()` = `0.5.0`, budget lines intact, `ctg inspect` now reports `Local WASM: matches artifact`, history entry recorded.
+- **Suggested fix:** `ctg upload <contract>` (install + print hash, no artifact change) and `ctg upgrade --record-only --wasm-hash <h>` that verifies the on-chain executable before writing the artifact.
+
 ## Not Caatinga, but worth knowing (Stellar platform)
 
 - **`inSuccessfulContractCall` is gone from `getEvents`.** Since protocol 23 RPC returns only events of successful calls and omits the field. `@stellar/stellar-sdk` 16.4.1 still types it as `boolean`, so a filter `if (!e.inSuccessfulContractCall)` silently drops every event. Cost: 10 min.
@@ -122,4 +146,5 @@ Every problem hit while building Treasury Keeper with Caatinga, logged as it hap
 
 - `ctg deploy` against an adopted workspace (WASM in the workspace `target/`, not the crate's) worked first time once the artifacts file existed.
 - `ctg read budget_treasury.members` decoded a `Map<Address, Role>` to clean JSON with no bindings.
+- The core exports compose well: a governed upgrade (F-010) needed no private APIs, only `uploadWasm`, `updateArtifact` and `writeArtifacts`.
 - The artifact format (v2) is easy to consume from a backend: `readArtifacts()` plus a file watcher is the whole resolver, and `history[]` gives a free revision counter.
