@@ -12,7 +12,8 @@ export const CONTRACT_ERRORS: Record<number, string> = {
   1: "Unauthorized", 2: "SelfApproval", 3: "NotFound", 4: "InvalidAmount", 5: "BudgetExceeded",
   6: "InsufficientFunds", 7: "InvalidState", 8: "LineNotFound", 9: "BudgetBelowPaid", 10: "ChartMismatch",
   11: "QuorumLost", 12: "NoAdmins", 13: "ReceiptAlreadyUsed", 14: "ReceiptRequired", 15: "CurrencyMismatch",
-  16: "TooManyMembers",
+  16: "TooManyMembers", 17: "AgentNotAllowed", 18: "AgentDailyCap", 19: "AgentPolicyRequired",
+  20: "VaultNotAllowed", 21: "ReserveCapExceeded", 22: "YieldExceeded",
 };
 
 export function contractError(text: string): PermanentError | undefined {
@@ -96,6 +97,23 @@ export class Relayer {
 
   invalidate(): void {
     this.clients.clear();
+  }
+
+  /** Read-only call: simulated, never signed or sent. Retried on transient RPC errors. */
+  async read<T>(contractName: string, method: string, args: Record<string, unknown>, signer: Signer): Promise<T> {
+    const c = (await this.client(contractName, signer)) as unknown as Record<
+      string,
+      (args: Record<string, unknown>) => Promise<contract.AssembledTransaction<T>>
+    >;
+    if (typeof c[method] !== "function") {
+      throw new PermanentError(`Contract ${contractName} has no method "${method}" in its current version.`, "UnknownMethod");
+    }
+    const tx = await withRetry(() => c[method](args));
+    const sim = tx.simulation;
+    if (sim && rpc.Api.isSimulationError(sim)) {
+      throw contractError(sim.error) ?? new PermanentError(`Simulation failed: ${sim.error}`, "SimulationFailed");
+    }
+    return tx.result as T;
   }
 
   private row(key: string): OutboxRow | undefined {

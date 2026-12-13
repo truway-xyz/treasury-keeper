@@ -4,6 +4,7 @@ import { ArtifactResolver } from "./artifacts.js";
 import { loadServiceConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { Indexer } from "./indexer.js";
+import { YieldKeeper } from "./keeper.js";
 import { Relayer } from "./relayer.js";
 import { geminiJudge } from "./agents/gemini.js";
 import { signerFromKeychain, type Signer } from "./signer.js";
@@ -21,7 +22,7 @@ const server = new rpc.Server(cfg.rpcUrl, { allowHttp: cfg.rpcUrl.startsWith("ht
 const relayer = new Relayer(db, server, resolver, cfg, log);
 const indexer = new Indexer(db, server, resolver, {
   intervalMs: cfg.pollMs,
-  contracts: ["budget_treasury"],
+  contracts: ["budget_treasury", "reserve_vault"],
   startLedger: cfg.startLedger,
 });
 
@@ -52,17 +53,32 @@ const lazy = (identity: string) => {
   let s: Signer | undefined;
   return () => (s ??= signerFromKeychain(identity, cfg.networkPassphrase));
 };
-const app = buildApi({ db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver), agent: cfg.agent ? lazy(cfg.agent) : undefined },
+const agentSigner = cfg.agent ? lazy(cfg.agent) : undefined;
+const keeper =
+  agentSigner && resolver.all().some((c) => c.name === "reserve_vault")
+    ? new YieldKeeper(db, resolver, relayer, agentSigner, {
+        bufferBps: cfg.keeper?.bufferBps ?? 1000,
+        minMove: cfg.keeper?.minMove ?? 10_000_000n,
+        harvestMin: cfg.keeper?.harvestMin ?? 1_000_000n,
+        refundTo: cfg.keeper?.refundTo ?? null,
+      }, log)
+    : undefined;
+const app = buildApi({ keeper, db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver), agent: agentSigner },
   judge: cfg.geminiKey ? geminiJudge({ apiKey: cfg.geminiKey, model: cfg.geminiModel }) : undefined,
 });
 
 for (const r of await relayer.recover()) log("recovered in-flight submission", { key: r.idempotency_key, status: r.status });
 indexer.start();
+if (keeper && cfg.keeper) {
+  keeper.start(cfg.keeper.intervalMs);
+  log("yield keeper running", { intervalMs: cfg.keeper.intervalMs, vault: resolver.get("reserve_vault").contractId });
+}
 await app.listen({ port: cfg.port, host: "127.0.0.1" });
 log("treasury-keeper listening", { port: cfg.port, network: cfg.network, rpc: cfg.rpcUrl });
 
 const shutdown = async () => {
   indexer.stop();
+  keeper?.stop();
   resolver.close();
   await app.close();
   db.close();

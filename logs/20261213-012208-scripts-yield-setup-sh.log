@@ -1,0 +1,24 @@
+$ scripts/yield-setup.sh
+# cwd: .
+# started: 2026-12-13T01:22:08-04:00
+treasury CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D
+vault    CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W (from artifacts)
+agent    GDPP5HPS25CVW4VXPNJ3XRURJROGCLRUWBUZQKQ2QMVMZQ56RXWRJOW5
+▸ allow-vault: proposal 6
+  approved: confirmed 2654c01c4a9035b05366926cb657c6cce33f18eb2f6f5559b8d433b50fe45265
+▸ grant-agent: proposal 7
+  approved: confirmed 30babaa2c60dddf278d4514753a8c1eacd9eabe1b65182251e923b4097f0ac1d
+▸ fund: 15 USDC from the funder
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 72ff94b7eb08acfe581644cd900e64d8942e51b5b1eb4a577781fa54044d1104
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/72ff94b7eb08acfe581644cd900e64d8942e51b5b1eb4a577781fa54044d1104
+📅 CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA - Success - Event: [{"symbol":"transfer"},{"address":"GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX"},{"address":"CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D"},{"string":"USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"}] = {"i128":"150000000"}
+📅 CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D - Success - Event: ProjectFunded (project_funded), project: "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937", source: "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94", from: "GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX", amount: "150000000", funds: "150000000"
+"150000000"
+▸ budget: proposal 8
+  approved: confirmed ca2e8547a4a6bdecabad82942912fabd163f6861beeb3d8f4f4a45a08111c99b
+done: the keeper should propose investing what is above 5 USDC + 10% buffer
+# exit: 0
+# duration: 40s

@@ -1,0 +1,11 @@
+$ scripts/yield-refund.sh
+# cwd: .
+# started: 2026-12-13T01:27:21-04:00
+▸ admin proposes RefundYield 5000000 to GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX
+  proposal 12
+▸ second person approves the refund
+  confirmed fe7bcdd6e1cbb50256373996e48402c99f428d6bffd188e25a3b9e8025f9dd18 
+▸ second person approves the keeper's reinvestment (proposal 11)
+  confirmed 868b2a03fa21340a474858597d93257f84061949a837fef7dc5013d659438938 
+# exit: 0
+# duration: 23s

@@ -1,0 +1,9 @@
+$ scripts/yield-review.sh 9 10
+# cwd: .
+# started: 2026-12-13T01:23:57-04:00
+▸ reject proposal 9 (planned before the budget line was indexed)
+  confirmed 7554a6c7dd08246344610b3b3873a715818e07706232d2f6d1bd9c7519ce757a 
+▸ approve proposal 10 (invest what is above committed lines + buffer)
+  confirmed 686c4f61abf819c9f9248fe0d4d105498281b6876ec1dcc77a379bb345e0a60f 
+# exit: 0
+# duration: 11s

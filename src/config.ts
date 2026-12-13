@@ -14,6 +14,7 @@ export type ServiceConfig = {
   agent?: string;
   geminiKey?: string;
   geminiModel?: string;
+  keeper: { intervalMs: number; bufferBps: number; minMove: bigint; harvestMin: bigint; refundTo: string | null } | null;
 };
 
 /**
@@ -39,5 +40,15 @@ export async function loadServiceConfig(cwd = process.cwd()): Promise<ServiceCon
     agent: process.env.AGENT_IDENTITY || undefined,
     geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || undefined,
     geminiModel: process.env.GEMINI_MODEL || undefined,
+    /** Yield keeper: on when KEEPER_INTERVAL_MS is set and an agent identity exists. Amounts in base units. */
+    keeper: process.env.KEEPER_INTERVAL_MS
+      ? {
+          intervalMs: Number(process.env.KEEPER_INTERVAL_MS),
+          bufferBps: Number(process.env.KEEPER_BUFFER_BPS ?? 1000),
+          minMove: BigInt(process.env.KEEPER_MIN_MOVE ?? "10000000"),
+          harvestMin: BigInt(process.env.KEEPER_HARVEST_MIN ?? "1000000"),
+          refundTo: process.env.KEEPER_REFUND_TO || null,
+        }
+      : null,
   };
 }

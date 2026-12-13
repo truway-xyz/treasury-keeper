@@ -63,6 +63,20 @@ export function openDb(path: string): DatabaseSync {
       created_at TEXT NOT NULL
     );
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS keeper_runs (
+      run_key TEXT PRIMARY KEY,        -- yield:<project>:<source>:<UTC day>:<n>
+      project TEXT NOT NULL,
+      source TEXT NOT NULL,
+      vault TEXT NOT NULL,
+      vault_wasm TEXT,                 -- vault code the run saw (changes after an upgrade)
+      state TEXT NOT NULL,             -- figures read from the contracts
+      plan TEXT NOT NULL,              -- steps and their basis
+      results TEXT NOT NULL,           -- outbox key / tx hash / error per step
+      logbook_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+  `);
   return db;
 }
 

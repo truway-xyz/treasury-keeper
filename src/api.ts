@@ -5,6 +5,7 @@ import { canonical, sha256Hex } from "./agents/logbook.js";
 import { reviewReceipt, type Invoice, type Judge } from "./agents/receipts.js";
 import type { ArtifactResolver } from "./artifacts.js";
 import type { Indexer } from "./indexer.js";
+import type { YieldKeeper } from "./keeper.js";
 import { IdempotencyConflict, type OutboxRow, type Relayer } from "./relayer.js";
 
 /** The signed envelope stays internal: clients get the hash, not the XDR. */
@@ -21,6 +22,7 @@ type Deps = {
   relayer: Relayer;
   signers: { proposer: () => Signer; approver: () => Signer; agent?: () => Signer };
   judge?: Judge & { model?: string };
+  keeper?: YieldKeeper;
 };
 
 type Row = { name: string; ledger: number; closed_at: string; tx_hash: string; topics: string; data: string };
@@ -33,7 +35,7 @@ const parse = (r: Row) => ({
   data: JSON.parse(r.data) as Record<string, string>,
 });
 
-export function buildApi({ db, resolver, indexer, relayer, signers, judge }: Deps) {
+export function buildApi({ db, resolver, indexer, relayer, signers, judge, keeper }: Deps) {
   const app = Fastify({ logger: false });
 
   const fail = (reply: FastifyReply, error: unknown) => {
@@ -55,6 +57,30 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge }: Dep
       .prepare(`SELECT * FROM events WHERE contract_id = ? AND name IN (${names.map(() => "?").join(",")}) ORDER BY ledger, id`)
       .all(contractId, ...names) as Row[]).map(parse);
   };
+
+  /** Yield keeper: what it decided, from which state, and the logbook hash of each run. */
+  app.get("/keeper/runs", async (_req, reply) => {
+    if (!keeper) return reply.code(404).send({ error: "Keeper off: set AGENT_IDENTITY and deploy reserve_vault with ctg" });
+    return keeper.runs();
+  });
+  app.get("/keeper/funds", async (_req, reply) => {
+    if (!keeper) return reply.code(404).send({ error: "Keeper off" });
+    const out = [];
+    for (const f of keeper.funds()) {
+      const s = await keeper.state(f);
+      out.push({ ...f, ...Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) });
+    }
+    return out;
+  });
+  /** Runs one keeper pass now (same idempotency as the timer). */
+  app.post("/keeper/tick", async (_req, reply) => {
+    if (!keeper) return reply.code(404).send({ error: "Keeper off" });
+    try {
+      return await keeper.tick();
+    } catch (error) {
+      return fail(reply, error);
+    }
+  });
 
   app.get("/health", async (_req, reply) => {
     const gaps = db.prepare("SELECT * FROM gaps ORDER BY detected_at DESC LIMIT 5").all();

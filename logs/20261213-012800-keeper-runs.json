@@ -1,0 +1,340 @@
+[
+    {
+        "runKey": "yield:d54ea4983eeaf364f193824e",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "150000000",
+            "committed": "50000000",
+            "principal": "0",
+            "value": "0",
+            "yieldHeld": "5000000",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "refund",
+                    "amount": "5000000",
+                    "to": "GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX",
+                    "why": "realised returns go back to the funder"
+                },
+                {
+                    "kind": "invest",
+                    "amount": "95000000",
+                    "why": "cash above committed lines and buffer"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "95000000",
+                "room": "120000000",
+                "gain": "0"
+            },
+            "waitingOn": []
+        },
+        "results": [
+            {
+                "kind": "refund",
+                "amount": "5000000",
+                "recommendation": "An admin should propose RefundYield of 5000000 to GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX"
+            },
+            {
+                "kind": "invest",
+                "amount": "95000000",
+                "key": "yield:d54ea4983eeaf364f193824e:invest",
+                "status": "confirmed",
+                "txHash": "e8cb763f7df4049940ae9c70aa7da6a2bca7fb24f951df52c88619c7b28988aa"
+            }
+        ],
+        "logbookHash": "3a8e92fb1a1aef344ea4e5cc21042226e4a7be509486e82f3278b7f6ab3ea9c6",
+        "createdAt": "2026-12-13T05:26:29.163Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:48a8a3ab7f053a798cd5147e",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "68549375",
+            "committed": "50000000",
+            "principal": "81450625",
+            "value": "85737500",
+            "yieldHeld": "713125",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "divest",
+                    "amount": "85737500",
+                    "why": "harvest: a full exit books the whole gain as returns"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "13549375",
+                "room": "38549375",
+                "gain": "4286875"
+            },
+            "waitingOn": []
+        },
+        "results": [
+            {
+                "kind": "divest",
+                "amount": "85737500",
+                "key": "yield:48a8a3ab7f053a798cd5147e:divest",
+                "status": "confirmed",
+                "txHash": "9ac84d3c543fb985897a31ec22f0fb6ced5d0fcf107debd23f68d5c8c24372cf"
+            }
+        ],
+        "logbookHash": "51c266ca2bacf591fc5bc7d4c77353bd875a83162f921a225fe98b169c5439ab",
+        "createdAt": "2026-12-13T05:26:03.858Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:73603c8df1c799571b7f4acb",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "64262500",
+            "committed": "50000000",
+            "principal": "85737500",
+            "value": "90250000",
+            "yieldHeld": "487500",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "divest",
+                    "amount": "4512500",
+                    "why": "returns reached the harvest threshold"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "9262500",
+                "room": "34262500",
+                "gain": "4512500"
+            },
+            "waitingOn": []
+        },
+        "results": [
+            {
+                "kind": "divest",
+                "amount": "4512500",
+                "key": "yield:73603c8df1c799571b7f4acb:divest",
+                "status": "confirmed",
+                "txHash": "682d1947eeb4f7776ab5a050a06a9250c0b0335a7e9f76aeb748fe9287524606"
+            }
+        ],
+        "logbookHash": "231565ed0b27ea2657d84e4e519a5e2ecc5346f15684271a72b54ec76d161e81",
+        "createdAt": "2026-12-13T05:25:39.043Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:d723c2203a04d4f4a4182e8c",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "59750000",
+            "committed": "50000000",
+            "principal": "90250000",
+            "value": "95000000",
+            "yieldHeld": "250000",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "divest",
+                    "amount": "4750000",
+                    "why": "returns reached the harvest threshold"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "4750000",
+                "room": "29750000",
+                "gain": "4750000"
+            },
+            "waitingOn": []
+        },
+        "results": [
+            {
+                "kind": "divest",
+                "amount": "4750000",
+                "key": "yield:d723c2203a04d4f4a4182e8c:divest",
+                "status": "confirmed",
+                "txHash": "4bd6c70d4d2262d829ffb779a49f0a1f4693ca7ba2664353e9a26aef8b72a9ad"
+            }
+        ],
+        "logbookHash": "4892658e6363870be3d714f48b74870476310385e9b8e03c4e92a1282db68257",
+        "createdAt": "2026-12-13T05:25:13.630Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:69ac341eec5e7da018f66bb6",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "55000000",
+            "committed": "50000000",
+            "principal": "95000000",
+            "value": "100000000",
+            "yieldHeld": "0",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "divest",
+                    "amount": "5000000",
+                    "why": "returns reached the harvest threshold"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "0",
+                "room": "25000000",
+                "gain": "5000000"
+            },
+            "waitingOn": []
+        },
+        "results": [
+            {
+                "kind": "divest",
+                "amount": "5000000",
+                "key": "yield:69ac341eec5e7da018f66bb6:divest",
+                "status": "confirmed",
+                "txHash": "74d499f296e7bafd38923e18af3c5fd7ad466ed436c688458d31002a77e54e2c"
+            }
+        ],
+        "logbookHash": "20832dcb1c074bb87f317c9b2dbe49b6432547e1b7000f2083922ffbf2bfddba",
+        "createdAt": "2026-12-13T05:24:48.252Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:ce476cb193549aa5a4714488",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "150000000",
+            "committed": "50000000",
+            "principal": "0",
+            "value": "0",
+            "yieldHeld": "0",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "invest",
+                    "amount": "95000000",
+                    "why": "cash above committed lines and buffer"
+                }
+            ],
+            "basis": {
+                "needed": "55000000",
+                "idle": "95000000",
+                "room": "120000000",
+                "gain": "0"
+            }
+        },
+        "results": [
+            {
+                "kind": "invest",
+                "amount": "95000000",
+                "key": "yield:ce476cb193549aa5a4714488:invest",
+                "status": "confirmed",
+                "txHash": "64c7c97ce689a39aede6a5cd93ee03ceadcbac607737e4eb5b7f464b8cf843a9"
+            }
+        ],
+        "logbookHash": "28b6a7ccc3816d9d3fec9f76d2ad1ccac2b51f125e7e79214565bf2293c42514",
+        "createdAt": "2026-12-13T05:23:13.986Z",
+        "replayed": false
+    },
+    {
+        "runKey": "yield:444a852c5007af5331771175",
+        "fund": {
+            "project": "534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937",
+            "source": "41cceb326b491168b0558f3facc31304c498f0bfa983664c1fd176de32303c94"
+        },
+        "vault": {
+            "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+            "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+        },
+        "state": {
+            "liquid": "150000000",
+            "committed": "0",
+            "principal": "0",
+            "value": "0",
+            "yieldHeld": "0",
+            "capBps": 8000
+        },
+        "plan": {
+            "steps": [
+                {
+                    "kind": "invest",
+                    "amount": "120000000",
+                    "why": "cash above committed lines and buffer"
+                }
+            ],
+            "basis": {
+                "needed": "0",
+                "idle": "150000000",
+                "room": "120000000",
+                "gain": "0"
+            }
+        },
+        "results": [
+            {
+                "kind": "invest",
+                "amount": "120000000",
+                "key": "yield:444a852c5007af5331771175:invest",
+                "status": "confirmed",
+                "txHash": "b3f8199278e898a228080b1d3688621a0921d4f9ab3acd56170ec6ab89da2d88"
+            }
+        ],
+        "logbookHash": "a9a17832a75a70f9b9cc35f035221c3e60297d676750e3268b3456d5dc813c91",
+        "createdAt": "2026-12-13T05:22:48.819Z",
+        "replayed": false
+    }
+]
