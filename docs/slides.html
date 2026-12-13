@@ -49,6 +49,8 @@
   header.brand .x { color:var(--n400); font-size:2vh; margin:0 1.6vh; }
   footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.4vh; color:var(--n400); text-transform:uppercase; letter-spacing:.12em; }
   code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.88em; background:var(--b50); padding:.1vh .6vh; border-radius:6px; color:var(--tinta-azul); }
+  @page { size: 1600px 900px; margin:0; }
+  @media print { body{overflow:visible} .slide{display:flex !important; position:relative; width:1600px; height:900px; page-break-after:always; break-after:page;} header.brand,footer{position:absolute} }
 </style>
 </head>
 <body>
