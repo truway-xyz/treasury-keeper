@@ -1,0 +1,20 @@
+$ pnpm -s ctg status --network testnet
+# cwd: .
+# started: 2026-12-12T21:26:52-04:00
+✔ Project: treasury-keeper
+
+ℹ Network: testnet (flag)
+ℹ CONTRACT         CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ───────────────  ───────────  ─────────  ────────  ────────  ────
+ℹ budget_treasury  CBMXL…TO4D   183dd156   ✓         skipped   —
+ℹ reserve_vault    CD2MU…6R6W   73dd6ee4   ✓         skipped   —
+ℹ Bindings skipped (no frontend configured).
+ℹ   Add a frontend section to caatinga.config.ts:
+
+ℹ     frontend: {
+ℹ       bindingsOutput: "./src/contracts/generated"
+ℹ     }
+
+ℹ   Bindings are written to that directory, one subdirectory per contract.
+# exit: 0
+# duration: 1s

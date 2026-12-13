@@ -1,0 +1,14 @@
+$ pnpm -s ctg inspect budget_treasury --network testnet
+# cwd: .
+# started: 2026-12-12T21:26:57-04:00
+ℹ Network: testnet (flag)
+ℹ Inspect: budget_treasury
+ℹ Contract ID: CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D
+ℹ Artifact WASM hash: 183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca
+ℹ Deployed at: 2026-12-12T23:58:30.363Z
+ℹ History entries: 0
+ℹ On-chain: reachable — Contract interface reachable on network.
+ℹ Local WASM: differs or missing
+ℹ   Local hash: 729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a
+# exit: 0
+# duration: 3s

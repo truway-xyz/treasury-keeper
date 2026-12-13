@@ -1,0 +1,11 @@
+$ pnpm -s ctg build
+# cwd: .
+# started: 2026-12-12T21:26:26-04:00
+✔ Contract built: budget_treasury
+ℹ   WASM: ./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm
+✔ Contract built: reserve_vault
+ℹ   WASM: ./vendor/soroban-contracts/target/wasm32v1-none/release/reserve_vault.wasm
+⚠ 
+⚠ Next: npx ctg deploy reserve_vault --network testnet --source <identity>
+# exit: 0
+# duration: 15s

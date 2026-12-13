@@ -5,8 +5,8 @@
       "contracts": {
         "budget_treasury": {
           "contractId": "CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D",
-          "wasmHash": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca",
-          "deployedAt": "2026-12-12T23:58:30.363Z",
+          "wasmHash": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a",
+          "deployedAt": "2026-12-13T01:29:38.609Z",
           "sourcePath": "./vendor/soroban-contracts/contracts/budget-treasury",
           "wasmPath": "./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm",
           "dependencies": [],
@@ -15,17 +15,56 @@
             "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
             "token_symbol": "USDC"
           },
+          "history": [
+            {
+              "contractId": "CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D",
+              "wasmHash": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca",
+              "deployedAt": "2026-12-12T23:58:30.363Z",
+              "supersededAt": "2026-12-13T01:29:38.609Z",
+              "reason": "upgrade",
+              "upgradeType": "in-place",
+              "metadata": {
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-12T23:58:30.360Z",
+                "checksum": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca"
+              }
+            }
+          ],
+          "upgradeStrategy": "in-place",
           "metadata": {
+            "gitCommit": "404665de66cc65c112b3bfb53c8550f139f20ba1",
             "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
             "caatingaVersion": "3.14.2",
             "network": "testnet",
-            "timestamp": "2026-12-12T23:58:30.360Z",
-            "checksum": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca"
+            "timestamp": "2026-12-13T01:29:38.607Z",
+            "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
+          }
+        },
+        "reserve_vault": {
+          "contractId": "CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W",
+          "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99",
+          "deployedAt": "2026-12-13T01:26:52.815Z",
+          "sourcePath": "./vendor/soroban-contracts/contracts/reserve-vault",
+          "wasmPath": "./vendor/soroban-contracts/target/wasm32v1-none/release/reserve_vault.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+          },
+          "metadata": {
+            "gitCommit": "404665de66cc65c112b3bfb53c8550f139f20ba1",
+            "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+            "caatingaVersion": "3.14.2",
+            "network": "testnet",
+            "timestamp": "2026-12-13T01:26:52.812Z",
+            "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
           }
         }
       },
       "dependencyGraph": {
-        "budget_treasury": []
+        "budget_treasury": [],
+        "reserve_vault": []
       }
     }
   },

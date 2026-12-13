@@ -1,0 +1,13 @@
+$ pnpm -s ctg deploy reserve_vault --network testnet --source truway-admin
+# cwd: .
+# started: 2026-12-12T21:26:41-04:00
+ℹ Network: testnet (flag)
+✔ Deploy complete
+
+ℹ [deployed] reserve_vault
+ℹ   Contract ID: CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W
+ℹ Artifacts updated: caatinga.artifacts.json
+
+ℹ Bindings skipped (no frontend configured).
+# exit: 0
+# duration: 11s

@@ -28,6 +28,14 @@ export default defineConfig({
         token_symbol: "USDC",
       },
     },
+    // Testnet-only SEP-56 vault for the treasury's reserve. On mainnet the
+    // treasury points at an audited strategy vault instead.
+    reserve_vault: {
+      path: `${CONTRACTS}/contracts/reserve-vault`,
+      wasm: `${CONTRACTS}/target/wasm32v1-none/release/reserve_vault.wasm`,
+      dependsOn: [],
+      deployArgs: { asset: USDC_TESTNET },
+    },
   },
   networks: {
     testnet: {
