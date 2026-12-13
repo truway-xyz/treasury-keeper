@@ -1,0 +1,10 @@
+$ pnpm -s tsx scripts/mcp-demo.ts
+# cwd: .
+# started: 2026-12-13T01:33:24-04:00
+▸ tools: treasury_health, list_projects, keeper_runs, quote_audit, buy_audit_report
+▸ list_projects: 3 projects, report price $0.01
+▸ quote_audit: HTTP 402, 100000 base units to GBRBRQDUVUHGLBI42Z4QTXGS2JFM2IJKXLMZYCRCAIXYYY66AWRAHAVE
+▸ buy_audit_report: paid tx 05f2295b18f55e97908090c9d13efd648664b01c7d108fe6249afa6bb96b76d7, seal 0f255f19c3b3b6c1… verified
+  keeper runs in report: 7; returns earned 5000000, refunded 5000000; findings: none
+# exit: 0
+# duration: 9s

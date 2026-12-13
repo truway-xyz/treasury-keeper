@@ -14,6 +14,7 @@ export type ServiceConfig = {
   agent?: string;
   geminiKey?: string;
   geminiModel?: string;
+  audit?: { payTo: string; price: string; network: string; facilitatorUrl: string };
   keeper: { intervalMs: number; bufferBps: number; minMove: bigint; harvestMin: bigint; refundTo: string | null } | null;
 };
 
@@ -40,6 +41,15 @@ export async function loadServiceConfig(cwd = process.cwd()): Promise<ServiceCon
     agent: process.env.AGENT_IDENTITY || undefined,
     geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || undefined,
     geminiModel: process.env.GEMINI_MODEL || undefined,
+    /** Auditor: x402 paid reports. Testnet default facilitator is x402.org (no key, fees sponsored). */
+    audit: process.env.AUDIT_PAY_TO
+      ? {
+          payTo: process.env.AUDIT_PAY_TO,
+          price: process.env.AUDIT_PRICE ?? "$0.01",
+          network: network.name === "testnet" ? "stellar:testnet" : "stellar:pubnet",
+          facilitatorUrl: process.env.X402_FACILITATOR_URL ?? "https://x402.org/facilitator",
+        }
+      : undefined,
     /** Yield keeper: on when KEEPER_INTERVAL_MS is set and an agent identity exists. Amounts in base units. */
     keeper: process.env.KEEPER_INTERVAL_MS
       ? {

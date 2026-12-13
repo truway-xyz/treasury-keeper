@@ -1,4 +1,8 @@
 import Fastify, { type FastifyReply } from "fastify";
+import { paymentMiddleware, x402ResourceServer } from "@x402/fastify";
+import { HTTPFacilitatorClient } from "@x402/core/server";
+import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { auditableProjects, buildAudit } from "./audit.js";
 import type { DatabaseSync } from "node:sqlite";
 import { bytes32, toAction } from "./actions.js";
 import { canonical, sha256Hex } from "./agents/logbook.js";
@@ -23,6 +27,8 @@ type Deps = {
   signers: { proposer: () => Signer; approver: () => Signer; agent?: () => Signer };
   judge?: Judge & { model?: string };
   keeper?: YieldKeeper;
+  /** x402: who gets paid for audit reports. Unset: the paid route fails closed (503). */
+  audit?: { payTo: string; price: string; network: string; facilitatorUrl: string };
 };
 
 type Row = { name: string; ledger: number; closed_at: string; tx_hash: string; topics: string; data: string };
@@ -35,8 +41,27 @@ const parse = (r: Row) => ({
   data: JSON.parse(r.data) as Record<string, string>,
 });
 
-export function buildApi({ db, resolver, indexer, relayer, signers, judge, keeper }: Deps) {
+export function buildApi({ db, resolver, indexer, relayer, signers, judge, keeper, audit }: Deps) {
   const app = Fastify({ logger: false });
+
+  // Auditor agent: the report is sold per request over x402. The facilitator
+  // verifies and settles the USDC payment (and sponsors the fee); the report
+  // is only sent once settlement succeeds.
+  if (audit) {
+    const facilitator = new HTTPFacilitatorClient({ url: audit.facilitatorUrl });
+    const server = new x402ResourceServer(facilitator).register(audit.network as `${string}:${string}`, new ExactStellarScheme());
+    paymentMiddleware(
+      app,
+      {
+        "GET /audit/report": {
+          accepts: [{ scheme: "exact", price: audit.price, network: audit.network as `${string}:${string}`, payTo: audit.payTo }],
+          description: "Sealed audit report of one project in a public treasury (budget lines, receipts, agent logbook, reserve, code vs. Caatinga artifact)",
+          mimeType: "application/json",
+        },
+      },
+      server,
+    );
+  }
 
   const fail = (reply: FastifyReply, error: unknown) => {
     if (error instanceof IdempotencyConflict) return reply.code(422).send({ error: error.message });
@@ -80,6 +105,17 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
     } catch (error) {
       return fail(reply, error);
     }
+  });
+
+  app.get("/audit/projects", async () => ({
+    projects: auditableProjects(db, resolver),
+    report: audit ? { path: "/audit/report?project=<hex>", price: audit.price, network: audit.network, payTo: audit.payTo } : null,
+  }));
+  app.get<{ Querystring: { project?: string } }>("/audit/report", async (req, reply) => {
+    if (!audit) return reply.code(503).send({ error: "Audit reports are off: set AUDIT_PAY_TO" });
+    const project = req.query.project ?? "";
+    if (!/^[0-9a-f]{64}$/.test(project)) return reply.code(400).send({ error: "project must be 64 hex characters (see /audit/projects)" });
+    return buildAudit(db, resolver, project);
   });
 
   app.get("/health", async (_req, reply) => {
@@ -176,8 +212,8 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
         });
       }
       db.prepare(
-        "INSERT INTO agent_runs (idempotency_key, agent, subject, decision, summary, entry, logbook_hash, proposal_key, created_at) VALUES (?, 'receipts', ?, ?, ?, ?, ?, ?, ?)",
-      ).run(key, b.expense.id, review.decision, review.summary, canonical(review.entry), review.logbookHash, proposal ? `${key}:propose` : null, new Date().toISOString());
+        "INSERT INTO agent_runs (idempotency_key, agent, subject, decision, summary, entry, logbook_hash, proposal_key, created_at, project) VALUES (?, 'receipts', ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).run(key, b.expense.id, review.decision, review.summary, canonical(review.entry), review.logbookHash, proposal ? `${key}:propose` : null, new Date().toISOString(), project);
       return { ...review, proposal: proposal && publicRow(proposal) };
     } catch (error) {
       return fail(reply, error);

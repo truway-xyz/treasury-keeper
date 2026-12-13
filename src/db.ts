@@ -77,6 +77,9 @@ export function openDb(path: string): DatabaseSync {
       created_at TEXT NOT NULL
     );
   `);
+  // Added with the auditor: which project a receipts review belongs to.
+  const cols = db.prepare("PRAGMA table_info(agent_runs)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "project")) db.exec("ALTER TABLE agent_runs ADD COLUMN project TEXT");
   return db;
 }
 

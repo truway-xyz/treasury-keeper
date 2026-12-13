@@ -1,0 +1,14 @@
+$ pnpm -s tsx scripts/audit-buy.ts
+# cwd: .
+# started: 2026-12-13T01:32:09-04:00
+▸ project 534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937
+  price $0.01 to GBRBRQDUVUHGLBI42Z4QTXGS2JFM2IJKXLMZYCRCAIXYYY66AWRAHAVE
+▸ 1. request without payment → HTTP 402
+  asks for 100000 (base units) of CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA on stellar:testnet, pay to GBRBRQDUVUHGLBI42Z4QTXGS2JFM2IJKXLMZYCRCAIXYYY66AWRAHAVE
+▸ 2. paid over x402 → report received
+  settled  : true tx be5f54d4e3a73b39ef209dee08a1cb9c2883f978f7a2dd009456dbe95f44bfe8 (stellar:testnet)
+  seal     : 517ecbb94687ba71c5c4ab102d7327b1d1e3fc38cbcb7fb1d743800a88c524c4 verified
+  contents : 1 lines, 0 ledger expenses, 6 agent decisions, code in sync with artifact: true
+  finding  : [info] agent_flags: 5 expense(s) flagged by the receipts agent for a person to review
+# exit: 0
+# duration: 9s

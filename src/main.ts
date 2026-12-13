@@ -63,7 +63,7 @@ const keeper =
         refundTo: cfg.keeper?.refundTo ?? null,
       }, log)
     : undefined;
-const app = buildApi({ keeper, db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver), agent: agentSigner },
+const app = buildApi({ keeper, audit: cfg.audit, db, resolver, indexer, relayer, signers: { proposer: lazy(cfg.proposer), approver: lazy(cfg.approver), agent: agentSigner },
   judge: cfg.geminiKey ? geminiJudge({ apiKey: cfg.geminiKey, model: cfg.geminiModel }) : undefined,
 });
 

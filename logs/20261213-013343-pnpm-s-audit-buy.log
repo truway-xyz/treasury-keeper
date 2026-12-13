@@ -1,0 +1,13 @@
+$ pnpm -s audit:buy
+# cwd: .
+# started: 2026-12-13T01:33:43-04:00
+▸ project 534e9dfdaf87292d3b28ae83175559ad4507641b83e1e06e801477de9edbf937
+  price $0.01 to GBRBRQDUVUHGLBI42Z4QTXGS2JFM2IJKXLMZYCRCAIXYYY66AWRAHAVE
+▸ 1. request without payment → HTTP 402
+  asks for 100000 (base units) of CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA on stellar:testnet, pay to GBRBRQDUVUHGLBI42Z4QTXGS2JFM2IJKXLMZYCRCAIXYYY66AWRAHAVE
+▸ 2. paid over x402 → report received
+  settled  : true tx 6be573832e0856737880cd2781c7387fe0aaa2b7eaf101b085dac357074c282e (stellar:testnet)
+  seal     : 738450a6e83b4ab413c163e036323f159fa3feda37ebc0e95a6f61284971cec4 verified
+  contents : 1 lines, 0 ledger expenses, 0 receipt reviews, 7 keeper runs, returns earned 5000000 / refunded 5000000, code in sync with artifact: true
+# exit: 0
+# duration: 10s
