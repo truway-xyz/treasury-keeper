@@ -13,7 +13,8 @@
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "upgrade:governed": "tsx scripts/governed-upgrade.ts"
   },
   "dependencies": {
     "@caatinga/core": "^3.14.2",

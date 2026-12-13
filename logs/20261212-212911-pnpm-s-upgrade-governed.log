@@ -1,0 +1,18 @@
+$ pnpm -s upgrade:governed
+# cwd: .
+# started: 2026-12-12T21:29:11-04:00
+{"step":"installing WASM with Caatinga","contract":"budget_treasury","wasmPath":"./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm"}
+{"step":"installed","wasmHash":"729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a","current":"183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca"}
+{"step":"proposed by the first admin","proposalId":"2","tx":"2886c8817c72a8769cfe516c7e0cb87a448c2a94ff16f192df5514e0b334dcb3"}
+./scripts/governed-upgrade.ts:46
+  if (!res.ok) throw new Error(`${path} -> ${res.status} ${JSON.stringify(json)}`);
+                     ^
+
+Error: /proposals/2/approve -> 400 {"statusCode":400,"code":"FST_ERR_CTP_EMPTY_JSON_BODY","error":"Bad Request","message":"Body cannot be empty when content-type is set to 'application/json'"}
+    at call (./scripts/governed-upgrade.ts:46:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (./scripts/governed-upgrade.ts:53:18)
+
+Node.js v26.0.0
+# exit: 1
+# duration: 12s

@@ -1,0 +1,6 @@
+$ stellar contract invoke --id CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D --network testnet --source truway-admin --send=no -- version
+# cwd: .
+# started: 2026-12-12T21:29:43-04:00
+"0.5.0"
+# exit: 0
+# duration: 1s
