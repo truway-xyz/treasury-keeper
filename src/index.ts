@@ -13,3 +13,6 @@ export * from "./agents/receipts.js";
 export { geminiJudge, parseJudgement } from "./agents/gemini.js";
 export { canonical, sha256Hex } from "./agents/logbook.js";
 export { verifyNit, nitCheckDigit } from "./agents/nit.js";
+export { auditBuyer } from "./buyer.js";
+export { buildAudit } from "./audit.js";
+export { planYield } from "./agents/yield.js";

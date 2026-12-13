@@ -107,6 +107,48 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
     }
   });
 
+  /** Proposals nobody has approved or rejected yet; the keeper's carry the amount it planned. */
+  app.get("/proposals/open", async () => {
+    const decided = new Set(eventsOf(["proposal_executed", "proposal_rejected"]).map((e) => String(e.topics[0])));
+    const byKeeper = new Map<string, { amount: string; project: string; source: string; runKey: string }>();
+    const rows = db
+      .prepare(
+        `SELECT o.result, k.project, k.source, k.run_key, k.plan FROM outbox o
+           JOIN keeper_runs k ON o.idempotency_key = k.run_key || ':invest' WHERE o.status = 'confirmed'`,
+      )
+      .all() as { result: string; project: string; source: string; run_key: string; plan: string }[];
+    for (const r of rows) {
+      const step = (JSON.parse(r.plan) as { steps: { kind: string; amount: string }[] }).steps.find((x) => x.kind === "invest");
+      byKeeper.set(String(JSON.parse(r.result)), { amount: step?.amount ?? "0", project: r.project, source: r.source, runKey: r.run_key });
+    }
+    return eventsOf(["proposal_created"])
+      .filter((e) => !decided.has(String(e.topics[0])))
+      .map((e) => {
+        const id = String(e.topics[0]);
+        return { id, kind: e.data.kind, proposer: e.data.proposer, ledger: e.ledger, txHash: e.txHash, keeper: byKeeper.get(id) ?? null };
+      });
+  });
+
+  /** Testnet only: adds returns to the vault, as a real yield source would. */
+  app.post<{ Body: { amount?: string } }>("/keeper/simulate-yield", async (req, reply) => {
+    try {
+      if (resolver.get(CONTRACT).network !== "testnet") return reply.code(403).send({ error: "Only on testnet" });
+      const signer = signers.proposer();
+      const assets = BigInt(req.body?.amount ?? "3000000");
+      if (assets <= 0n || assets > 100_000_000n) throw new TypeError("amount must be between 1 and 100000000 base units");
+      const row = await relayer.submit({
+        key: idemKey(req.headers),
+        contract: "reserve_vault",
+        method: "accrue",
+        args: { from: signer.publicKey, assets },
+        signer,
+      });
+      return reply.code(row.status === "failed" ? 409 : 200).send(publicRow(row));
+    } catch (error) {
+      return fail(reply, error);
+    }
+  });
+
   app.get("/audit/projects", async () => ({
     projects: auditableProjects(db, resolver),
     report: audit ? { path: "/audit/report?project=<hex>", price: audit.price, network: audit.network, payTo: audit.payTo } : null,

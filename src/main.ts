@@ -80,7 +80,8 @@ if (keeper && cfg.keeper) {
 await app.listen({ port: cfg.port, host: "127.0.0.1" });
 log("treasury-keeper listening", { port: cfg.port, network: cfg.network, rpc: cfg.rpcUrl });
 
-const shutdown = async () => {
+const shutdown = async (signal: string) => {
+  log("shutting down", { signal });
   indexer.stop();
   keeper?.stop();
   resolver.close();
@@ -88,5 +89,6 @@ const shutdown = async () => {
   db.close();
   process.exit(0);
 };
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGHUP", () => log("SIGHUP ignored: the service keeps running"));
