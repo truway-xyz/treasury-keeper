@@ -5,40 +5,51 @@
 <title>Treasury Keeper · Caatinga Bounty 4</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root { --ink:#1d2433; --muted:#5b6476; --bg:#f7f4ee; --card:#fffdf9; --line:#e6e0d4; --primary:#24375a; --accent:#c9853a; --ok:#3f7a5a; --warn:#b0563a; }
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root { --bg:#000; --ink:#FFF; --tx:#CCC; --mu:#999; --bd:#333; --y:#FFDE00; --ys:#FFDE0026; --tw:#1E42D8; --twl:#5B63E8; --ok:#7BD88F; --red:#F44; }
   * { box-sizing:border-box; margin:0; }
   body { font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
-  .slide { position:absolute; inset:0; padding:6vh 7vw; display:none; flex-direction:column; gap:3vh; }
+  .slide { position:absolute; inset:0; padding:9vh 7vw 8vh; display:none; flex-direction:column; gap:3vh;
+    background: radial-gradient(60vw 50vh at 100% 0%, #1E42D82a, transparent 70%), radial-gradient(40vw 40vh at 0% 100%, #FFDE0014, transparent 70%), #000; }
   .slide.on { display:flex; }
-  h1 { font-size:5.2vh; letter-spacing:-.02em; color:var(--primary); }
-  h2 { font-size:4.2vh; letter-spacing:-.01em; color:var(--primary); }
-  .kicker { font-size:1.8vh; text-transform:uppercase; letter-spacing:.14em; color:var(--accent); font-weight:600; }
-  p, li { font-size:2.5vh; line-height:1.45; color:var(--muted); }
+  h1 { font-family: Anton, Impact, sans-serif; font-weight:400; font-size:11vh; line-height:.95; letter-spacing:.01em; text-transform:uppercase; }
+  h2 { font-family: Anton, Impact, sans-serif; font-weight:400; font-size:6vh; line-height:1.02; text-transform:uppercase; max-width:80vw; }
+  h1 span, h2 span { color:var(--y); }
+  .kicker { font-family:"JetBrains Mono", Menlo, monospace; font-size:1.8vh; text-transform:uppercase; letter-spacing:.18em; color:var(--y); }
+  .kicker::before { content:"▍"; color:var(--tw); margin-right:.6vh; }
+  p, li { font-size:2.4vh; line-height:1.45; color:var(--tx); }
   b { color:var(--ink); }
-  ul { padding-left:2.4vh; display:flex; flex-direction:column; gap:1.2vh; }
+  ul { padding-left:2.2vh; display:flex; flex-direction:column; gap:1vh; }
+  li::marker { color:var(--y); }
   .grid { display:grid; gap:2vh; grid-template-columns:repeat(3,1fr); }
   .grid2 { display:grid; gap:2vh; grid-template-columns:1fr 1fr; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:2.4vh; box-shadow:0 1px 0 rgba(0,0,0,.03); }
-  .card h3 { font-size:2.4vh; color:var(--primary); margin-bottom:1vh; }
-  .card p, .card li { font-size:2.1vh; }
-  .num { font-size:6vh; font-weight:700; color:var(--primary); }
-  .tag { display:inline-block; font-size:1.6vh; padding:.3vh 1vh; border-radius:99px; background:#efe7d8; color:#7a5320; margin-right:.6vh; }
-  .ok { color:var(--ok); } .warn { color:var(--warn); }
-  table { border-collapse:collapse; width:100%; font-size:2vh; }
-  td, th { text-align:left; padding:1vh 1.2vh; border-bottom:1px solid var(--line); color:var(--muted); }
-  th { color:var(--ink); }
-  .flow { display:flex; align-items:stretch; gap:1.2vh; }
+  .card { background:#0c0c0c; border:1px solid var(--bd); border-radius:4px; padding:2.4vh; position:relative; }
+  .card::before { content:""; position:absolute; left:0; top:0; width:3px; height:100%; background:var(--tw); }
+  .card h3 { font-family:"JetBrains Mono", Menlo, monospace; font-size:2.1vh; color:var(--ink); margin-bottom:1.2vh; text-transform:uppercase; letter-spacing:.06em; display:flex; align-items:center; gap:1vh; }
+  .card p, .card li { font-size:2vh; }
+  .num { font-family: Anton, Impact, sans-serif; font-size:9vh; color:var(--y); line-height:1; }
+  .tag { font-family:"JetBrains Mono", monospace; font-size:1.4vh; padding:.3vh .9vh; border:1px solid var(--y); color:var(--y); border-radius:2px; text-transform:uppercase; }
+  .ok { color:var(--ok) !important; } .warn { color:var(--red) !important; }
+  table { border-collapse:collapse; width:100%; font-size:2vh; font-family:"JetBrains Mono", monospace; }
+  td, th { text-align:left; padding:1.1vh 1.2vh; border-bottom:1px solid var(--bd); color:var(--tx); }
+  th { color:var(--y); text-transform:uppercase; font-size:1.6vh; letter-spacing:.1em; }
+  .flow { display:flex; align-items:stretch; gap:1vh; }
   .flow .card { flex:1; }
-  .arrow { align-self:center; color:var(--accent); font-size:3vh; }
-  footer { position:fixed; bottom:2.5vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-size:1.6vh; color:var(--muted); }
-  code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#efe9dd; padding:.1vh .6vh; border-radius:6px; color:var(--ink); }
+  .arrow { align-self:center; color:var(--y); font-size:3.4vh; font-family:"JetBrains Mono", monospace; }
+  .ico { width:2.6vh; height:2.6vh; stroke:var(--y); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  header.brand { position:fixed; top:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; align-items:center; z-index:2; }
+  header.brand img { height:3.6vh; }
+  header.brand .x { font-family:"JetBrains Mono", monospace; color:var(--mu); font-size:1.8vh; margin:0 1.4vh; }
+  footer { position:fixed; bottom:3vh; left:7vw; right:7vw; display:flex; justify-content:space-between; font-family:"JetBrains Mono", monospace; font-size:1.5vh; color:var(--mu); text-transform:uppercase; letter-spacing:.12em; }
+  code { font-family:"JetBrains Mono", Menlo, monospace; font-size:.9em; background:var(--ys); padding:.1vh .6vh; border-radius:2px; color:var(--y); }
 </style>
 </head>
 <body>
+<header class="brand"><span style="display:flex;align-items:center"><img src="assets/truway.svg" alt="Truway"><span class="x">×</span><img src="assets/caatinga.png" alt="Caatinga" style="height:4.4vh"></span><span class="kicker" style="font-size:1.5vh">Bounty 4 · Backend, Automation &amp; Agents</span></header>
 
 <section class="slide on">
   <div class="kicker">Caatinga Bounty 4 · Backend, Automation &amp; Agents</div>
-  <h1>Treasury Keeper</h1>
+  <h1>Treasury<br><span>Keeper</span></h1>
   <p style="font-size:3vh;max-width:70vw">A production backend and AI agents for public-money treasuries on Soroban, shipped as an update to <b>Truway</b>, deployed and versioned with <b>Caatinga</b>.</p>
   <div class="grid" style="margin-top:3vh">
     <div class="card"><div class="num">v0.5</div><p>budget-treasury upgraded live on testnet through two-person approval, state intact</p></div>
@@ -49,7 +60,7 @@
 
 <section class="slide">
   <div class="kicker">The problem</div>
-  <h2>Public money is spent with paper trails nobody can check in time</h2>
+  <h2>Public money, <span>paper trails</span> nobody checks in time</h2>
   <div class="grid2">
     <div class="card"><h3>Operators (ESAL) executing public budgets</h3>
       <ul><li>Receipts reviewed by hand, weeks later</li><li>Funds sit idle while the State waits for reports</li><li>Returns on public funds must go back to the Treasury</li></ul></div>
@@ -60,34 +71,34 @@
 
 <section class="slide">
   <div class="kicker">Architecture</div>
-  <h2>Caatinga manifest → governed contracts → backend → agents → people</h2>
+  <h2>From <span>ctg deploy</span> to a person who approves</h2>
   <div class="flow">
-    <div class="card"><h3>Caatinga</h3><p><code>ctg build/deploy</code><br>artifacts = <b>release manifest</b><br>governed upgrade script</p></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M5 9l7-7 7 7"/><path d="M4 22h16"/></svg>Caatinga</h3><p><code>ctg build/deploy</code><br>artifacts = <b>release manifest</b><br>governed upgrade script</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>Soroban</h3><p><b>budget-treasury v0.5</b><br>multisig proposals, Agent role, daily caps<br><b>reserve-vault</b> SEP-56</p></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg>Soroban</h3><p><b>budget-treasury v0.5</b><br>multisig proposals, Agent role, daily caps<br><b>reserve-vault</b> SEP-56</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>treasury-keeper</h3><p>indexer with gap detection<br>idempotent relayer (write-ahead envelope)<br>retry with jitter, upgrade-aware clients</p></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>treasury-keeper</h3><p>indexer with gap detection<br>idempotent relayer (write-ahead envelope)<br>retry with jitter, upgrade-aware clients</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>Truway API</h3><p>NestJS + BullMQ<br>receipts agent (Gemini)<br>version status + upgrade proposals</p></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Truway API</h3><p>NestJS + BullMQ<br>receipts agent (Gemini)<br>version status + upgrade proposals</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>People</h3><p>two admins approve<br>every agent decision has a hashed logbook</p></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.5 1.5-4.5 4-4.5s3 1.5 3 4"/></svg>People</h3><p>two admins approve<br>every agent decision has a hashed logbook</p></div>
   </div>
   <p><b>AI proposes, humans dispose:</b> the contract refuses an Agent signature on <code>approve</code> and counts its proposals per day.</p>
 </section>
 
 <section class="slide">
   <div class="kicker">The agents</div>
-  <h2>Each one has its own key, a scope and a cap enforced on chain</h2>
+  <h2>AI <span>proposes</span>. Humans <span>dispose</span>.</h2>
   <div class="grid">
-    <div class="card"><h3>Receipts agent <span class="tag ok">live</span></h3><ul><li>Reads the line balance from the ledger</li><li>Checks duplicates, NIT check digit, dates, amounts</li><li>Gemini judges if the purchase fits the line</li><li>Proposes only when all pass; else flags with reasons</li></ul></div>
-    <div class="card"><h3>Treasury agent <span class="tag">next</span></h3><ul><li>Moves idle funds to an allow-listed SEP-56 vault</li><li>Bounded by <code>max_bps</code> per vault</li><li>Returns are booked as yield and refunded to the Treasury</li></ul></div>
-    <div class="card"><h3>Auditor agent <span class="tag">next</span></h3><ul><li>Reconciles ledger events with the books</li><li>Exposed as an MCP server</li><li>Paid queries over x402 (USDC, testnet)</li></ul></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Receipts agent <span class="tag ok">live</span></h3><ul><li>Reads the line balance from the ledger</li><li>Checks duplicates, NIT check digit, dates, amounts</li><li>Gemini judges if the purchase fits the line</li><li>Proposes only when all pass; else flags with reasons</li></ul></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg>Treasury agent <span class="tag">next</span></h3><ul><li>Moves idle funds to an allow-listed SEP-56 vault</li><li>Bounded by <code>max_bps</code> per vault</li><li>Returns are booked as yield and refunded to the Treasury</li></ul></div>
+    <div class="card"><h3><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Auditor agent <span class="tag">next</span></h3><ul><li>Reconciles ledger events with the books</li><li>Exposed as an MCP server</li><li>Paid queries over x402 (USDC, testnet)</li></ul></div>
   </div>
 </section>
 
 <section class="slide">
   <div class="kicker">Proven on testnet</div>
-  <h2>Failure handling, shown not claimed</h2>
+  <h2>Failure handling, <span>shown</span> not claimed</h2>
   <table>
     <tr><th>Scenario</th><th>Result</th></tr>
     <tr><td>Same request replayed with the same Idempotency-Key</td><td class="ok">stored result returned, no second transaction</td></tr>
@@ -102,7 +113,7 @@
 
 <section class="slide">
   <div class="kicker">Caatinga friction</div>
-  <h2>10 entries · 2 high · 5 medium · 3 low · 82 min lost</h2>
+  <h2><span>10</span> friction entries · <span>82</span> min lost</h2>
   <div class="grid2">
     <div class="card"><h3 class="warn">High</h3><ul><li><b>F-005</b> <code>ctg upgrade</code> assumes one admin calls <code>upgrade()</code>; multisig contracts cannot use it</li><li><b>F-008</b> one name = one instance; no model for a contract deployed per tenant</li></ul></div>
     <div class="card"><h3>Medium and low</h3><ul><li>F-001/F-002 doctor and deploy need an artifacts file that nothing creates</li><li>F-003 no env placeholders in deployArgs</li><li>F-009 <code>ctg status</code> hides local WASM drift that <code>inspect</code> shows</li><li>F-010 governed upgrade had to be assembled from core functions</li></ul></div>
@@ -112,7 +123,7 @@
 
 <section class="slide">
   <div class="kicker">Roadmap</div>
-  <h2>From testnet demo to public-sector treasuries</h2>
+  <h2>Testnet today, <span>public treasuries</span> next</h2>
   <div class="grid">
     <div class="card"><h3>Now</h3><ul><li>Receipts agent with 20-invoice evals</li><li>Truway screens: update notice, agent badge, side-by-side review</li></ul></div>
     <div class="card"><h3>Next</h3><ul><li>Treasury agent on SEP-56 vaults with caps</li><li>Auditor MCP + x402</li><li><code>@truway/treasury-keeper</code> open package</li></ul></div>
