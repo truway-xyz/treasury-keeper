@@ -1,0 +1,14 @@
+$ pnpm ctg build
+# cwd: .
+# started: 2026-12-12T19:58:05-04:00
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+Already up to date
+Done in 308ms using pnpm v11.4.0
+$ ctg build
+✔ Contract built: budget_treasury
+ℹ   WASM: ./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm
+⚠ 
+⚠ Next: npx ctg deploy budget_treasury --network testnet --source <identity>
+# exit: 0
+# duration: 5s

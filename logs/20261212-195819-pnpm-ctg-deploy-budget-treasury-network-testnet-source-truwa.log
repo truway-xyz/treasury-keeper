@@ -1,0 +1,18 @@
+$ pnpm ctg deploy budget_treasury --network testnet --source truway-admin
+# cwd: .
+# started: 2026-12-12T19:58:19-04:00
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+Already up to date
+Done in 299ms using pnpm v11.4.0
+$ ctg deploy budget_treasury --network testnet --source truway-admin
+ℹ Network: testnet (flag)
+✔ Deploy complete
+
+ℹ [deployed] budget_treasury
+ℹ   Contract ID: CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D
+ℹ Artifacts updated: caatinga.artifacts.json
+
+ℹ Bindings skipped (no frontend configured).
+# exit: 0
+# duration: 11s

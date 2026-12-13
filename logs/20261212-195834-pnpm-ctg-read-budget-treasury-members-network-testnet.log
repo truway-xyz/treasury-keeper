@@ -1,0 +1,18 @@
+$ pnpm ctg read budget_treasury.members --network testnet
+# cwd: .
+# started: 2026-12-12T19:58:34-04:00
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 455ms using pnpm v11.4.0
+$ ctg read budget_treasury.members --network testnet
+ℹ Network: testnet (flag)
+ℹ Using source identity "alice" (built-in default). Pass --source to override.
+✔ Read complete
+
+ℹ Contract: budget_treasury
+ℹ Method: members
+
+ℹ {"GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX":"Admin","GCQIHI6PNPAB4VW2O5QLPHEFMRFU3C5FFERY5V5W3HENHBKDJ67BS6YZ":"Admin"}
+# exit: 0
+# duration: 3s

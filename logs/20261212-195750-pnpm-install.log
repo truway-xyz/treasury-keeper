@@ -1,0 +1,18 @@
+$ pnpm install
+# cwd: .
+# started: 2026-12-12T19:57:50-04:00
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: -36
+------------------------------------
+Progress: resolved 225, reused 175, downloaded 0, added 0, done
+
+dependencies:
+- better-sqlite3 12.11.1
+
+devDependencies:
+- @types/better-sqlite3 7.6.13
+
+Done in 809ms using pnpm v11.4.0
+# exit: 0
+# duration: 1s

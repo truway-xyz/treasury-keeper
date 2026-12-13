@@ -1,0 +1,31 @@
+$ pnpm ctg doctor --network testnet --source truway-admin
+# cwd: .
+# started: 2026-12-12T19:57:51-04:00
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+Already up to date
+Done in 302ms using pnpm v11.4.0
+$ ctg doctor --network testnet --source truway-admin
+ℹ Caatinga Doctor
+
+ℹ ✓ Node.js 26.0.0
+ℹ ✓ Stellar CLI 27.0.0
+ℹ ✓ @stellar/stellar-sdk 16.4.1 (1 warning)
+ℹ   ! STELLAR_SDK_UNTESTED_VERSION: @stellar/stellar-sdk 16.4.1 is newer than the last-tested 16.0.1; binding output may differ.
+ℹ ✓ rustc 1.100.1 (20ddd0171 2026-11-25)
+ℹ ✓ wasm32v1-none target installed
+ℹ ✓ Project dependencies installed
+ℹ ✓ caatinga.config.ts found
+ℹ ✗ caatinga.artifacts.json not found or invalid
+ℹ ✓ network testnet found
+ℹ ✓ source identity truway-admin found
+
+ℹ Fix:
+ℹ Run npx ctg init, or restore a valid caatinga.artifacts.json file.
+
+ℹ Status: blocked
+ℹ Production checklist: docs/production-readiness.md
+ℹ Known networks: testnet, mainnet
+[ELIFECYCLE] Command failed with exit code 1.
+# exit: 1
+# duration: 4s

@@ -1,0 +1,6 @@
+$ node --input-type=module -e import {createInitialArtifacts,writeArtifacts} from "@caatinga/core"; console.log(await writeArtifacts(createInitialArtifacts("treasury-keeper")));
+# cwd: .
+# started: 2026-12-12T19:58:18-04:00
+./caatinga.artifacts.json
+# exit: 0
+# duration: 1s

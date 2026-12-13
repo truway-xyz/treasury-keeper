@@ -1,0 +1,3 @@
+[submodule "vendor/soroban-contracts"]
+	path = vendor/soroban-contracts
+	url = https://github.com/truway-xyz/soroban-contracts

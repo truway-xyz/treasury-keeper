@@ -1,0 +1,33 @@
+{
+  "project": "treasury-keeper",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "budget_treasury": {
+          "contractId": "CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D",
+          "wasmHash": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca",
+          "deployedAt": "2026-12-12T23:58:30.363Z",
+          "sourcePath": "./vendor/soroban-contracts/contracts/budget-treasury",
+          "wasmPath": "./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admins": "[\"GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX\",\"GCQIHI6PNPAB4VW2O5QLPHEFMRFU3C5FFERY5V5W3HENHBKDJ67BS6YZ\"]",
+            "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            "token_symbol": "USDC"
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+            "caatingaVersion": "3.14.2",
+            "network": "testnet",
+            "timestamp": "2026-12-12T23:58:30.360Z",
+            "checksum": "183dd156444f4bd3a6073702e1eaf7df42ba4ec5720997429ab5cd793c6262ca"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "budget_treasury": []
+      }
+    }
+  },
+  "version": 2
+}
