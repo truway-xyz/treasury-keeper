@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { rpc } from "@stellar/stellar-sdk";
+
+// Runtime settings from .env when present (never secrets: keys stay in the Stellar CLI keychain).
+if (existsSync(".env")) process.loadEnvFile(".env");
 import { buildApi } from "./api.js";
 import { ArtifactResolver } from "./artifacts.js";
 import { loadServiceConfig } from "./config.js";
