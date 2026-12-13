@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury Keeper · Demo en Truway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:oklch(0.98 0.008 250); --fg:oklch(0.16 0.01 240); --card:oklch(0.995 0.005 250);
+    --primary:oklch(0.24 0.08 250); --muted:oklch(0.94 0.015 245); --muted-fg:oklch(0.43 0.02 240);
+    --accent:oklch(0.92 0.03 245); --border:oklch(0.89 0.015 245);
+    --blue:#1E42D8; --blue-50:#F0F4FF; --blue-100:#D9E5FE; --night:#040B24;
+    --warm:#C7A667; --warm-50:#FAF5E8; --ochre:#826A00;
+    --ok:#2F6B4F; --ok-50:#EAF3EE; --warn:#8A5A00; --warn-50:#FBF1DC; --bad:#9A3B2E; --bad-50:#F8E9E6;
+    --r:10px;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.45}
+  .num{font-variant-numeric:tabular-nums}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  /* Top switcher */
+  .switch{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:10px 20px;background:var(--night);color:#F2F2F0}
+  .switch b{font-weight:600;margin-right:12px;letter-spacing:.2px}
+  .switch button{background:transparent;border:1px solid #2a3350;color:#cdd3e6;padding:6px 12px;border-radius:8px;font:inherit;cursor:pointer}
+  .switch button.on{background:#F2F2F0;color:var(--night);border-color:#F2F2F0}
+  .switch .hint{margin-left:auto;color:#8f98b5;font-size:12px}
+  .view{display:none} .view.on{display:block}
+  /* App shell */
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 50px)}
+  .side{background:var(--card);border-right:1px solid var(--border);padding:18px 12px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--primary);padding:4px 8px 18px}
+  .logo i{width:22px;height:22px;border-radius:6px;background:var(--blue);display:inline-block}
+  .nav a{display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;color:var(--muted-fg);text-decoration:none;margin-bottom:2px}
+  .nav a.on{background:var(--accent);color:var(--fg);font-weight:600}
+  .nav .new{font-size:10px;background:var(--warm-50);color:var(--ochre);border:1px solid #E7D2A8;padding:1px 6px;border-radius:6px}
+  .main{padding:22px 28px;max-width:1180px}
+  .crumbs{color:var(--muted-fg);font-size:12px} h1{font-size:22px;margin:4px 0 2px} .sub{color:var(--muted-fg);margin:0 0 18px}
+  .grid{display:grid;gap:14px} .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1.6fr 1fr} .g11{grid-template-columns:1fr 1fr}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+  .card h3{margin:0 0 10px;font-size:13px;font-weight:600}
+  .kpi .l{color:var(--muted-fg);font-size:12px} .kpi .v{font-size:22px;font-weight:600;margin-top:4px} .kpi .s{font-size:12px;color:var(--muted-fg);margin-top:2px}
+  .kpi.warm{background:var(--warm-50);border-color:#E7D2A8} .kpi.warm .v{color:var(--ochre)}
+  .bar{height:10px;border-radius:5px;background:var(--muted);overflow:hidden;display:flex}
+  .bar .a{background:var(--primary)} .bar .b{background:var(--warm)}
+  table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);font-size:13px} th{color:var(--muted-fg);font-weight:500;font-size:12px}
+  td.r,th.r{text-align:right}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--muted);color:var(--muted-fg)}
+  .pill.ok{background:var(--ok-50);color:var(--ok);border-color:#cfe3d7} .pill.warn{background:var(--warn-50);color:var(--warn);border-color:#ecd9ae} .pill.bad{background:var(--bad-50);color:var(--bad);border-color:#efcdc6}
+  .btn{font:inherit;border-radius:8px;padding:8px 14px;border:1px solid var(--border);background:var(--card);cursor:pointer}
+  .btn.p{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .note{font-size:12px;color:var(--muted-fg)}
+  svg text{font-family:Inter;font-size:10px;fill:var(--muted-fg)}
+  .rule{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)} .rule:last-child{border:0}
+  .rule .k{width:22px;height:22px;border-radius:6px;background:var(--blue-50);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+  /* Approvals */
+  .cmp th:nth-child(2),.cmp td:nth-child(2){background:#fbfcfe}
+  .flag{display:flex;gap:10px;align-items:flex-start;background:var(--warn-50);border:1px solid #ecd9ae;border-radius:8px;padding:10px 12px;color:#5c3d00}
+  .doc{border:1px solid var(--border);border-radius:8px;background:#fff;padding:14px;font-size:12px;line-height:1.6}
+  .doc .hd{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px}
+  .hl{background:#fff3c4;border-radius:3px;padding:0 2px}
+  /* Explorer */
+  .exp{max-width:980px;margin:0 auto;padding:26px 20px}
+  .exp .hero{background:var(--night);color:#F2F2F0;border-radius:14px;padding:22px 24px;position:relative;overflow:hidden}
+  .exp .hero:after{content:"";position:absolute;inset:auto -10% -60% 40%;height:220px;background:radial-gradient(closest-side,rgba(199,166,103,.25),transparent)}
+  .exp .hero h1{color:#fff} .exp .hero .sub{color:#b9c2dd}
+  .exp .kpi .v{font-size:20px}
+  /* Video storyboard */
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card);height:540px}
+  .term{background:#0b1020;color:#d6dbea;padding:14px 16px;font-size:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar2{display:flex;gap:6px;margin-bottom:10px} .term .bar2 span{width:10px;height:10px;border-radius:50%;background:#2a3350}
+  .term .lines{overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+  .term .ln{white-space:pre-wrap;margin:1px 0;opacity:0;transform:translateY(4px);transition:all .25s}
+  .term .ln.show{opacity:1;transform:none}
+  .c-cmd{color:#9fb6ff} .c-ok{color:#8fd1ae} .c-warn{color:#e7c77d} .c-bad{color:#f0a196} .c-dim{color:#6f7896}
+  .mini{padding:16px;overflow:hidden}
+  .mini .card{padding:12px}
+  .appear{opacity:0;transform:translateY(6px);transition:all .5s} .appear.show{opacity:1;transform:none}
+  .timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+  .step{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--card);cursor:pointer}
+  .step .t{font-size:11px;color:var(--muted-fg)} .step .n{font-weight:600;font-size:13px;margin-top:2px}
+  .step.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+  .say{background:var(--warm-50);border:1px solid #E7D2A8;border-radius:10px;padding:12px 14px;color:#4B3900}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .badge-live{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--ok)} .badge-live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .ver{font-size:11px;color:var(--muted-fg)}
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <b>Treasury Keeper · demo</b>
+  <button data-v="video" class="on">▶ Guion del video</button>
+  <button data-v="tes">Tesorería</button>
+  <button data-v="apr">Aprobaciones con IA</button>
+  <button data-v="exp">Explorer público</button>
+  <span class="hint" id="live">datos de ejemplo</span>
+</div>
+
+<!-- ===================== VIDEO ===================== -->
+<section class="view on" id="video">
+  <div class="main" style="max-width:1280px;margin:0 auto">
+    <p class="crumbs">Video del bounty · 3 minutos · pantalla dividida</p>
+    <h1>Así se ve la demo</h1>
+    <p class="sub">A la izquierda, lo que piden los jueces de Caatinga (ctg, artifacts, fallos, upgrade). A la derecha, lo que ve un operador en Truway mientras pasa.</p>
+
+    <div class="timeline" id="steps"></div>
+    <div class="say" id="say"></div>
+    <div class="controls">
+      <button class="btn p" id="play">▶ Reproducir escena</button>
+      <button class="btn" id="next">Siguiente escena →</button>
+      <span class="note" id="clock"></span>
+    </div>
+    <div style="height:12px"></div>
+    <div class="stage">
+      <div class="term mono"><div class="bar2"><span></span><span></span><span></span></div><div class="lines" id="term"></div></div>
+      <div class="mini" id="mini"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESORERÍA ===================== -->
+<section class="view" id="tes">
+  <div class="app">
+    <aside class="side">
+      <div class="logo"><i></i> Truway</div>
+      <nav class="nav">
+        <a href="#">Inicio</a><a href="#">Proyectos</a><a href="#" class="on">Tesorería <span class="new">Nuevo</span></a>
+        <a href="#">Aprobaciones <span class="pill">2</span></a><a href="#">Informes</a><a href="#">Auditoría</a><a href="#">Conciliación</a><a href="#">Equipos</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <p class="crumbs">Convenio 045-2026 · Alimentación escolar · Fundación Nutrir</p>
+      <h1>Tesorería</h1>
+      <p class="sub">El dinero que espera entre pagos genera rendimientos financieros. Cada peso se mide por financiador y se le devuelve.</p>
+
+      <div class="grid g4">
+        <div class="card kpi"><div class="l">Saldo total</div><div class="v num">50.000,00</div><div class="s">USDC · 3 financiadores</div></div>
+        <div class="card kpi"><div class="l">Disponible para pagos</div><div class="v num">12.400,00</div><div class="s">cubre 18 días de pagos aprobados</div></div>
+        <div class="card kpi"><div class="l">En reserva con rendimientos</div><div class="v num">37.600,00</div><div class="s">tope de la reserva: 80 %</div></div>
+        <div class="card kpi warm"><div class="l">Rendimientos financieros</div><div class="v num">41,22</div><div class="s">por reintegrar al financiador</div></div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>Saldo en el tiempo</h3>
+          <svg viewBox="0 0 620 170" width="100%" height="170" aria-label="Saldo disponible y en reserva">
+            <g stroke="oklch(0.89 0.015 245)"><line x1="30" y1="20" x2="610" y2="20"/><line x1="30" y1="70" x2="610" y2="70"/><line x1="30" y1="120" x2="610" y2="120"/></g>
+            <path d="M30,140 L130,140 L130,52 L230,52 L230,60 L330,60 L330,66 L430,66 L430,74 L530,74 L530,80 L610,80 L610,150 L30,150Z" fill="#E7D2A8" opacity=".55"/>
+            <path d="M30,40 L130,40 L130,128 L230,126 L330,122 L430,125 L530,128 L610,126" fill="none" stroke="oklch(0.24 0.08 250)" stroke-width="2"/>
+            <text x="30" y="166">1 dic</text><text x="230" y="166">8 dic</text><text x="430" y="166">15 dic</text><text x="560" y="166">22 dic</text>
+            <text x="440" y="96" style="fill:#826A00">en reserva</text><text x="440" y="117" style="fill:oklch(0.24 0.08 250)">disponible</text>
+          </svg>
+          <div class="bar" style="margin-top:6px"><div class="a" style="width:24.8%"></div><div class="b" style="width:75.2%"></div></div>
+          <p class="note">La reserva se arma con lo que no se necesita en los próximos 18 días. Antes de cada pago, el sistema devuelve a disponible lo justo.</p>
+        </div>
+        <div class="card">
+          <h3>Reglas de la reserva</h3>
+          <div class="rule"><span class="k">1</span><div><b>Dos firmas para entrar.</b><div class="note">Mover dinero a la reserva lo propone una persona y lo aprueba otra.</div></div></div>
+          <div class="rule"><span class="k">2</span><div><b>Salir es automático.</b><div class="note">El dinero solo puede volver a esta tesorería, nunca a otra cuenta.</div></div></div>
+          <div class="rule"><span class="k">3</span><div><b>Tope del 80 %.</b><div class="note">Siempre queda liquidez para los pagos aprobados.</div></div></div>
+          <div class="rule"><span class="k">4</span><div><b>Solo destinos aprobados.</b><div class="note">La lista la fija la entidad; hoy hay 1 destino habilitado.</div></div></div>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="grid g11">
+        <div class="card">
+          <h3>Rendimientos financieros por financiador</h3>
+          <table class="num">
+            <tr><th>Financiador</th><th class="r">Aporte</th><th class="r">Días en reserva</th><th class="r">Rendimientos</th><th></th></tr>
+            <tr><td>SGP Cundinamarca</td><td class="r">40.000</td><td class="r">21</td><td class="r">32,98</td><td><button class="btn" style="padding:4px 10px">Proponer reintegro</button></td></tr>
+            <tr><td>ICBF</td><td class="r">8.000</td><td class="r">21</td><td class="r">6,60</td><td><button class="btn" style="padding:4px 10px">Proponer reintegro</button></td></tr>
+            <tr><td>Donante privado</td><td class="r">2.000</td><td class="r">21</td><td class="r">1,64</td><td><span class="pill ok">✓ reintegrado</span></td></tr>
+          </table>
+          <p class="note">Reparto proporcional al aporte y a los días. El reintegro se firma como cualquier pago y queda en el informe.</p>
+        </div>
+        <div class="card">
+          <h3>Movimientos de la reserva</h3>
+          <table class="num">
+            <tr><th>Fecha</th><th>Movimiento</th><th class="r">USDC</th><th>Quién</th></tr>
+            <tr><td>12 dic</td><td>Entra a la reserva</td><td class="r">37.600,00</td><td><span class="pill ok">2 firmas</span></td></tr>
+            <tr><td>14 dic</td><td>Vuelve para pago #14</td><td class="r">3.200,00</td><td><span class="pill">automático</span></td></tr>
+            <tr><td>18 dic</td><td>Rendimientos del periodo</td><td class="r">+18,40</td><td><span class="pill">registro</span></td></tr>
+            <tr><td>20 dic</td><td>Reintegro a Donante privado</td><td class="r">1,64</td><td><span class="pill ok">2 firmas</span></td></tr>
+          </table>
+          <p class="ver">Reglas vigentes: versión 0.5 desde el 13 dic · <a href="#">ver historial de versiones</a></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== APROBACIONES ===================== -->
+<section class="view" id="apr">
+  <div class="app">
+    <aside class="side">
+      <div class="logo"><i></i> Truway</div>
+      <nav class="nav"><a href="#">Inicio</a><a href="#">Proyectos</a><a href="#">Tesorería</a><a href="#" class="on">Aprobaciones <span class="pill">2</span></a><a href="#">Informes</a><a href="#">Auditoría</a></nav>
+    </aside>
+    <main class="main">
+      <p class="crumbs">Aprobaciones · Convenio 045-2026</p>
+      <h1>Aprobar pago #14</h1>
+      <p class="sub">Propuesto por Laura Gómez (coordinadora de campo) hace 2 horas. Te toca aprobar o rechazar.</p>
+      <div class="grid" style="grid-template-columns:1.35fr 1fr">
+        <div class="card">
+          <h3>Lo que se propone frente a lo que dice la factura</h3>
+          <table class="cmp num">
+            <tr><th>Campo</th><th>Lo que se propone</th><th>Lo que dice la factura</th><th></th></tr>
+            <tr><td>Proveedor</td><td>Frutas SAS</td><td>Frutas del Valle SAS</td><td><span class="pill ok">✓</span></td></tr>
+            <tr><td>NIT</td><td>900.123.456</td><td>900.123.456-1</td><td><span class="pill ok">✓</span></td></tr>
+            <tr><td>Fecha</td><td>11 dic 2026</td><td>10 dic 2026</td><td><span class="pill ok">✓</span></td></tr>
+            <tr><td>Total</td><td><b>3.200.000</b></td><td><b>2.950.000</b></td><td><span class="pill warn">⚠ no coincide</span></td></tr>
+            <tr><td>IVA</td><td>—</td><td>0 (excluido)</td><td><span class="pill ok">✓</span></td></tr>
+            <tr><td>Rubro</td><td>2.1.2.02 Bienes</td><td>sugiere PUC 510506</td><td><span class="pill ok">✓</span></td></tr>
+            <tr><td>CUFE</td><td>—</td><td class="mono">a3f9…e21c</td><td><span class="pill ok">no usada antes</span></td></tr>
+          </table>
+          <div style="height:10px"></div>
+          <div class="flag"><span>⚠</span><div><b>El total propuesto supera la factura en $250.000.</b><div class="note" style="color:#6b4a00">Puede ser un error de digitación o un cobro sin soporte. Pide la corrección o rechaza con esta observación.</div></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+            <span class="note">Revisado por IA · la decisión es tuya · <a href="#">cómo se revisó</a></span>
+            <div style="display:flex;gap:8px"><button class="btn">Rechazar con observación</button><button class="btn p">Aprobar</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Soporte</h3>
+          <div class="doc">
+            <div class="hd"><b>FRUTAS DEL VALLE SAS</b><span>Factura electrónica FE-2231</span></div>
+            NIT <span class="hl">900.123.456-1</span> · Cali<br>
+            Fecha <span class="hl">10/12/2026</span><br><br>
+            Fruta de temporada, 1.180 kg ........ 2.950.000<br>
+            IVA (excluido) .............................. 0<br>
+            <b>TOTAL ........................ <span class="hl">2.950.000</span></b><br><br>
+            <span class="note">CUFE <span class="hl mono">a3f9 08c1 … e21c</span></span>
+          </div>
+          <p class="note">La misma factura fotografiada dos veces se detecta por su CUFE, aunque la foto sea distinta.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== EXPLORER ===================== -->
+<section class="view" id="exp">
+  <div class="exp">
+    <div class="hero">
+      <p class="crumbs" style="color:#8f98b5">Proof of Spend Explorer · registro público</p>
+      <h1>Convenio 045-2026 · Alimentación escolar</h1>
+      <p class="sub">Ejecutado por Fundación Nutrir · Financiado por SGP Cundinamarca, ICBF y un donante privado</p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid g4">
+      <div class="card kpi"><div class="l">Ejecutado</div><div class="v num">62 %</div><div class="s">31.000 de 50.000 USDC</div></div>
+      <div class="card kpi"><div class="l">Pagos con soporte</div><div class="v num">148 / 148</div><div class="s">ninguna factura repetida</div></div>
+      <div class="card kpi"><div class="l">Aprobados por dos personas</div><div class="v num">100 %</div><div class="s">nadie aprueba lo que propone</div></div>
+      <div class="card kpi warm"><div class="l">Rendimientos financieros</div><div class="v num">41,22</div><div class="s">1,64 ya devueltos · 39,58 en trámite</div></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3>Desglose por rubro</h3>
+      <table class="num">
+        <tr><th>Rubro</th><th>Cuenta</th><th class="r">Presupuesto</th><th class="r">Pagado</th><th style="width:30%">Avance</th></tr>
+        <tr><td>2.1.2.02 Adquisición de bienes</td><td>PUC 510506</td><td class="r">30.000</td><td class="r">21.400</td><td><div class="bar"><div class="a" style="width:71%"></div></div></td></tr>
+        <tr><td>2.1.2.02 Transporte</td><td>PUC 523550</td><td class="r">12.000</td><td class="r">6.800</td><td><div class="bar"><div class="a" style="width:57%"></div></div></td></tr>
+        <tr><td>Operación de comedores</td><td>PUC 519595</td><td class="r">8.000</td><td class="r">2.800</td><td><div class="bar"><div class="a" style="width:35%"></div></div></td></tr>
+      </table>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3>Historial de reglas</h3>
+      <table><tr><th>Desde</th><th>Versión</th><th>Qué cambió</th><th>Aprobado por</th></tr>
+        <tr><td>12 dic</td><td>0.4</td><td>Presupuesto por rubro, soporte único, dos personas</td><td>Fundación Nutrir · Interventoría</td></tr>
+        <tr><td>13 dic</td><td>0.5</td><td>Reserva con rendimientos financieros y reintegro al financiador</td><td>Fundación Nutrir · Interventoría</td></tr>
+      </table>
+      <p class="note">Los registros anteriores al cambio siguen intactos y se leen con las reglas de su momento. <a href="#">Ver detalle técnico</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ---- view switcher
+document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===b.dataset.v));
+});
+
+// ---- storyboard
+const scenes=[
+ {t:"0:00",n:"El problema",say:"“En Colombia, el dinero de un convenio público puede esperar semanas entre giros. Nadie mide lo que rinde, y la ley dice que esos rendimientos son del Tesoro.”",
+  term:[["c-dim","# Truway · Treasury Keeper"],["c-dim","# backend para tesorerías públicas en Stellar"]],
+  mini:`<div class="card"><h3>Convenio 045-2026</h3><div class="note">50.000 USDC aprobados · 3 financiadores</div><div style="height:8px"></div><div class="bar"><div class="a" style="width:100%"></div></div><p class="note">Todo el saldo quieto hasta el próximo pago.</p></div>`},
+ {t:"0:20",n:"Despliegue con ctg",say:"“El contrato se despliega con Caatinga. El servicio no conoce ningún ID: lo lee del archivo de artifacts y lo vigila.”",
+  term:[["c-cmd","$ ctg deploy budget_treasury --network testnet"],["c-ok","✔ Deploy complete  CBMXLPGY…ITO4D"],["c-ok","ℹ Artifacts updated: caatinga.artifacts.json"],["c-cmd","$ pnpm start"],["","{\"msg\":\"contract resolved from artifacts\",\"revision\":0}"],["","{\"msg\":\"treasury-keeper listening\",\"port\":8787}"]],
+  mini:`<div class="card"><h3>Tesorería</h3><div class="grid g11 num"><div class="kpi"><div class="l">Saldo</div><div class="v">50.000,00</div></div><div class="kpi"><div class="l">Rubros</div><div class="v">3</div></div></div><p class="badge-live">sincronizado con el registro</p></div>`},
+ {t:"0:50",n:"Fallos",say:"“Corto el RPC, mato el proceso en medio de un envío y repito una solicitud. El servicio reintenta, se recupera y nunca duplica una transacción.”",
+  term:[["c-warn","! rpc retry  op=getEvents attempt=1 delayMs=412"],["c-warn","! indexer degraded, will resume from stored cursor"],["c-ok","✓ indexer ok  lag=0"],["c-cmd","$ kill -9 <pid>   # justo después de sendTransaction"],["","{\"msg\":\"recovering\",\"status\":\"submitted\",\"hash\":\"7123…\"}"],["c-ok","✓ confirmed by hash, not resent"],["c-cmd","$ curl -H 'Idempotency-Key: pay-014' … (x2)"],["c-ok","✓ 1 transacción · respuesta repetida"],["c-bad","✗ 409 Contract rejected the call: ReceiptAlreadyUsed (#13)"]],
+  mini:`<div class="card"><h3>Estado del servicio</h3><table class="num"><tr><td>Indexador</td><td><span class="pill ok">al día</span></td></tr><tr><td>Huecos registrados</td><td>0</td></tr><tr><td>Envíos pendientes</td><td>0</td></tr><tr><td>Duplicados evitados</td><td>2</td></tr></table></div>`},
+ {t:"1:30",n:"Upgrade en vivo",say:"“La nueva versión del contrato agrega la reserva con rendimientos. La propone una persona, la aprueba otra, y el servicio la activa sin reiniciarse.”",
+  term:[["c-cmd","$ pnpm upgrade:propose   # sube el WASM v0.5"],["","{\"msg\":\"sent\",\"method\":\"propose\",\"action\":\"Upgrade\"}"],["c-cmd","$ pnpm upgrade:approve  # otra identidad"],["c-ok","✓ event contract_upgraded  wasm=7c1e…"],["","{\"msg\":\"artifact upgrade\",\"revision\":1,\"sameContractId\":true}"],["c-ok","✓ interface reloaded · new methods: invest, divest"],["c-ok","✓ keeper enabled"]],
+  mini:`<div class="card"><h3>Tesorería</h3><div class="grid g11 num"><div class="kpi"><div class="l">Disponible</div><div class="v">12.400,00</div></div><div class="kpi warm appear" id="ap1"><div class="l">En reserva</div><div class="v">37.600,00</div></div></div><div style="height:8px"></div><div class="bar"><div class="a" style="width:25%"></div><div class="b appear" id="ap2" style="width:75%"></div></div><p class="ver appear" id="ap3">Reglas vigentes: versión 0.5 · aprobada por 2 personas</p></div>`,anim:true},
+ {t:"2:20",n:"Factura con IA",say:"“Antes de aprobar un pago, la IA lee la factura y la compara con lo propuesto. Aquí el total no cuadra. La IA no firma: la persona decide.”",
+  term:[["c-cmd","POST /receipts/check  (foto de la factura)"],["","model=claude-sonnet-5-5 prompt=v3"],["c-ok","✓ CUFE a3f9…e21c no usada antes"],["c-warn","⚠ total propuesto 3.200.000 ≠ factura 2.950.000"]],
+  mini:`<div class="card"><h3>Aprobar pago #14</h3><table class="num"><tr><td>Total</td><td>3.200.000</td><td>2.950.000</td><td><span class="pill warn">⚠</span></td></tr><tr><td>CUFE</td><td>—</td><td class="mono">a3f9…</td><td><span class="pill ok">✓</span></td></tr></table><div style="height:8px"></div><div class="flag"><span>⚠</span><b>Supera la factura en $250.000</b></div></div>`},
+ {t:"2:45",n:"Explorer público",say:"“Cualquier veedor ve cuánto se ejecutó, que nadie aprobó lo suyo, y cuánto rindió el dinero público y a quién se devolvió.”",
+  term:[["c-cmd","GET /treasury/lines"],["c-cmd","GET /treasury/journal"],["c-ok","✓ 148 registros · 0 huecos · 2 versiones de reglas"]],
+  mini:`<div class="grid g11"><div class="card kpi"><div class="l">Ejecutado</div><div class="v num">62 %</div></div><div class="card kpi warm"><div class="l">Rendimientos financieros</div><div class="v num">41,22</div><div class="s">devueltos al financiador</div></div></div>`}
+];
+let cur=0, timers=[];
+const stepsEl=document.getElementById("steps");
+scenes.forEach((s,i)=>{const d=document.createElement("div");d.className="step";d.innerHTML=`<div class="t">${s.t}</div><div class="n">${s.n}</div>`;d.onclick=()=>show(i,true);stepsEl.appendChild(d)});
+function show(i,auto){
+  timers.forEach(clearTimeout);timers=[];cur=i;const s=scenes[i];
+  [...stepsEl.children].forEach((c,j)=>c.classList.toggle("on",j===i));
+  document.getElementById("say").textContent=s.say;
+  document.getElementById("clock").textContent=`Escena ${i+1} de ${scenes.length}`;
+  const term=document.getElementById("term");term.innerHTML="";
+  s.term.forEach(([c,txt])=>{const p=document.createElement("div");p.className="ln "+c;p.textContent=txt;term.appendChild(p)});
+  document.getElementById("mini").innerHTML=s.mini;
+  if(auto) play();
+}
+function play(){
+  timers.forEach(clearTimeout);timers=[];
+  const lines=[...document.querySelectorAll("#term .ln")];lines.forEach(l=>l.classList.remove("show"));
+  lines.forEach((l,k)=>timers.push(setTimeout(()=>l.classList.add("show"),400+k*650)));
+  const end=400+lines.length*650;
+  ["ap1","ap2","ap3"].forEach((id,k)=>timers.push(setTimeout(()=>document.getElementById(id)?.classList.add("show"),end+k*350)));
+}
+document.getElementById("play").onclick=play;
+document.getElementById("next").onclick=()=>show((cur+1)%scenes.length,true);
+show(0,true);
+
+// ---- optional: real data from the running service
+fetch("http://127.0.0.1:8787/health").then(r=>r.json()).then(h=>{
+  const c=h.contracts?.[0];document.getElementById("live").textContent=`servicio en vivo · ${c?.contractId?.slice(0,8)}… · ledger ${h.indexer?.latestLedger}`;
+}).catch(()=>{});
+</script>
+</body>
+</html>
