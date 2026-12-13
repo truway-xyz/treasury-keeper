@@ -254,8 +254,26 @@ export class YieldKeeper {
   /** Runs against the live reserve; older deployments keep their logbook but drop out of view. */
   runs(limit = 50) {
     const vault = this.resolver.get(VAULT).contractId;
+    const treasury = this.resolver.get(TREASURY).contractId;
+    // An investment is only a proposal: say whether people approved or rejected it.
+    const outcome = new Map<string, "approved" | "rejected">();
+    for (const e of this.db
+      .prepare("SELECT name, topics FROM events WHERE contract_id = ? AND name IN ('proposal_executed','proposal_rejected')")
+      .all(treasury) as EventRow[]) {
+      outcome.set(String((JSON.parse(e.topics) as unknown[])[0]), e.name === "proposal_executed" ? "approved" : "rejected");
+    }
+    const proposalOf = this.db.prepare("SELECT result FROM outbox WHERE idempotency_key = ? AND status = 'confirmed'");
     return (this.db
       .prepare("SELECT * FROM keeper_runs WHERE vault = ? ORDER BY created_at DESC LIMIT ?")
-      .all(vault, limit) as Record<string, string>[]).map((r) => this.view(r));
+      .all(vault, limit) as Record<string, string>[]).map((r) => {
+      const v = this.view(r);
+      v.results = (v.results as { kind: string; key?: string }[]).map((x) => {
+        if (x.kind !== "invest" || !x.key) return x;
+        const row = proposalOf.get(x.key) as { result: string } | undefined;
+        const id = row ? String(JSON.parse(row.result)) : null;
+        return { ...x, proposal: id, decision: id ? (outcome.get(id) ?? "open") : null };
+      });
+      return v;
+    });
   }
 }
