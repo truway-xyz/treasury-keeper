@@ -5,3 +5,4 @@ dist/
 data/
 logs/service.out
 .DS_Store
+video/
