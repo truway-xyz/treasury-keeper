@@ -85,48 +85,75 @@ export interface Review {
 const AMOUNT_TOLERANCE = 0.01;
 const MAX_INVOICE_AGE_DAYS = 120;
 
-export function runChecks(c: ReceiptCase, now = Date.now()): Check[] {
+export type Locale = "en" | "es";
+
+/** Check details are shown to approvers, so they come in their language. */
+const MSG = {
+  en: {
+    num: (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 }),
+    receipt: (ok: boolean) => (ok ? "Receipt attached" : "No receipt"),
+    line: (l: { name: string; chart: string; account: string } | null) => (l ? `Line "${l.name}" (${l.chart} ${l.account})` : "No approved budget line"),
+    currency: (e: string, l: string) => `Expense in ${e}, line in ${l}`,
+    left: (r: string | null, cur: string, amt: string) => (r === null ? "Could not read the line balance" : `Line balance ${r} ${cur}; expense ${amt}`),
+    dup: (d: string | null | undefined) => (d ? `Same receipt already used in ${d}` : "Receipt not used before"),
+    invoice: (i: string | null, d: string) => (i === null ? "Invoice total not read" : `Invoice ${i}; declared ${d}`),
+    nit: (valid: boolean | null, n: string | null) => (valid === null ? "No NIT check digit to verify" : valid ? `NIT ${n} valid` : `Check digit of ${n} does not match`),
+    noDate: "Invoice has no date",
+    future: (d: string) => `Future date (${d})`,
+    dated: (d: string, days: number) => `Invoice dated ${d} (${days} days)`,
+    allPassed: (n: number) => `All ${n} checks passed.`,
+    hold: (failed: string) => `No model judgement right now${failed ? `; ${failed}` : ""}. Left to a person.`,
+  },
+  es: {
+    num: (n: number) => n.toLocaleString("es-CO", { maximumFractionDigits: 2 }),
+    receipt: (ok: boolean) => (ok ? "Soporte adjunto" : "El gasto no tiene soporte"),
+    line: (l: { name: string; chart: string; account: string } | null) => (l ? `Rubro "${l.name}" (${l.chart} ${l.account})` : "No hay un rubro aprobado para este gasto"),
+    currency: (e: string, l: string) => `Gasto en ${e}, rubro en ${l}`,
+    left: (r: string | null, cur: string, amt: string) => (r === null ? "No se pudo leer el saldo del rubro" : `Saldo del rubro: ${r} ${cur}; gasto: ${amt}`),
+    dup: (d: string | null | undefined) => (d ? `El mismo soporte ya se usó en ${d}` : "Soporte no usado antes"),
+    invoice: (i: string | null, d: string) => (i === null ? "No se leyó el total de la factura" : `Factura: ${i}; declarado: ${d}`),
+    nit: (valid: boolean | null, n: string | null) => (valid === null ? "NIT sin dígito de verificación para comprobar" : valid ? `NIT ${n} válido` : `El dígito de verificación de ${n} no corresponde`),
+    noDate: "Factura sin fecha",
+    future: (d: string) => `Fecha futura (${d})`,
+    dated: (d: string, days: number) => `Factura del ${d} (${days} días)`,
+    allPassed: (n: number) => `Las ${n} revisiones pasaron.`,
+    hold: (failed: string) => `Sin juicio del modelo por ahora${failed ? `; ${failed}` : ""}. Queda para una persona.`,
+  },
+} as const;
+
+export function runChecks(c: ReceiptCase, now = Date.now(), locale: Locale = "en"): Check[] {
+  const m = MSG[locale];
   const { expense: e, line } = c;
   const checks: Check[] = [
-    { id: "receipt_attached", hard: true, pass: !!e.receiptHash, detail: e.receiptHash ? "Receipt attached" : "No receipt" },
-    { id: "budget_line", hard: true, pass: !!line, detail: line ? `Line "${line.name}" (${line.chart} ${line.account})` : "No approved budget line" },
+    { id: "receipt_attached", hard: true, pass: !!e.receiptHash, detail: m.receipt(!!e.receiptHash) },
+    { id: "budget_line", hard: true, pass: !!line, detail: m.line(line) },
   ];
   if (line) {
-    checks.push({ id: "currency", hard: true, pass: line.currency === e.currency, detail: `Expense in ${e.currency}, line in ${line.currency}` });
+    checks.push({ id: "currency", hard: true, pass: line.currency === e.currency, detail: m.currency(e.currency, line.currency) });
     checks.push({
       id: "budget_left",
       hard: true,
       pass: c.remaining === null ? null : c.remaining >= e.amount,
-      detail: c.remaining === null ? "Could not read the line balance from the ledger" : `On-chain balance ${c.remaining} ${line.currency}; expense ${e.amount}`,
+      detail: m.left(c.remaining === null ? null : m.num(c.remaining), line.currency, m.num(e.amount)),
     });
   }
-  checks.push({
-    id: "duplicate_receipt",
-    hard: true,
-    pass: e.receiptHash ? !c.duplicateOf : null,
-    detail: c.duplicateOf ? `Same receipt already used in ${c.duplicateOf}` : "Receipt not used before",
-  });
+  checks.push({ id: "duplicate_receipt", hard: true, pass: e.receiptHash ? !c.duplicateOf : null, detail: m.dup(c.duplicateOf) });
   const invAmount = c.invoice?.amount ?? null;
   checks.push({
     id: "amount_matches_invoice",
     hard: false,
     pass: invAmount === null ? null : Math.abs(invAmount - e.amount) <= Math.max(0.01, e.amount * AMOUNT_TOLERANCE),
-    detail: invAmount === null ? "Invoice total not read" : `Invoice ${invAmount}; declared ${e.amount}`,
+    detail: m.invoice(invAmount === null ? null : m.num(invAmount), m.num(e.amount)),
   });
   const nit = verifyNit(e.taxId ?? c.invoice?.taxId ?? null);
-  checks.push({
-    id: "nit_check_digit",
-    hard: false,
-    pass: nit.valid,
-    detail: nit.valid === null ? "No NIT check digit to verify" : nit.valid ? `NIT ${nit.normalized} valid` : `Check digit of ${nit.normalized} does not match`,
-  });
+  checks.push({ id: "nit_check_digit", hard: false, pass: nit.valid, detail: m.nit(nit.valid, nit.normalized) });
   const date = e.invoiceDate ?? c.invoice?.invoiceDate ?? null;
   let pass: boolean | null = null;
-  let detail = "Invoice has no date";
+  let detail: string = m.noDate;
   if (date) {
     const age = (now - new Date(date).getTime()) / 86_400_000;
     pass = age >= -1 && age <= MAX_INVOICE_AGE_DAYS;
-    detail = age < -1 ? `Future date (${String(date).slice(0, 10)})` : `Invoice dated ${String(date).slice(0, 10)} (${Math.round(age)} days)`;
+    detail = age < -1 ? m.future(String(date).slice(0, 10)) : m.dated(String(date).slice(0, 10), Math.round(age));
   }
   checks.push({ id: "invoice_date", hard: false, pass, detail });
   return checks;
@@ -139,19 +166,20 @@ export function decide(checks: Check[], j: Judgement | null): Decision {
   return "propose";
 }
 
-function summarize(decision: Decision, checks: Check[], j: Judgement | null): string {
+function summarize(decision: Decision, checks: Check[], j: Judgement | null, locale: Locale): string {
   const failed = checks.filter((c) => c.pass === false).map((c) => c.detail);
-  if (decision === "propose") return [`All ${checks.filter((c) => c.pass).length} checks passed.`, j?.reasons[0]].filter(Boolean).join(" ");
-  if (decision === "hold") return `No model judgement right now${failed.length ? `; ${failed.join("; ")}` : ""}. Left to a person.`;
+  if (decision === "propose") return [MSG[locale].allPassed(checks.filter((c) => c.pass).length), j?.reasons[0]].filter(Boolean).join(" ");
+  if (decision === "hold") return MSG[locale].hold(failed.join("; "));
   return [...failed, ...(j && j.verdict !== "consistent" ? j.reasons : [])].join(" · ");
 }
 
 export async function reviewReceipt(
   c: ReceiptCase,
-  opts: { judge?: Judge; model?: string | null; agentKey?: string | null; organization?: string; now?: number } = {},
+  opts: { judge?: Judge; model?: string | null; agentKey?: string | null; organization?: string; now?: number; locale?: Locale } = {},
 ): Promise<Review> {
   const now = opts.now ?? Date.now();
-  const checks = runChecks(c, now);
+  const locale = opts.locale ?? "en";
+  const checks = runChecks(c, now, locale);
   let judgement: Judgement | null = null;
   if (c.line && opts.judge) {
     const { remaining: _r, duplicateOf: _d, ...rest } = c;
@@ -171,5 +199,5 @@ export async function reviewReceipt(
     decision,
     at: new Date(now).toISOString(),
   };
-  return { decision, summary: summarize(decision, checks, judgement), checks, judgement, model, entry, logbookHash: sha256Hex(canonical(entry)) };
+  return { decision, summary: summarize(decision, checks, judgement, locale), checks, judgement, model, entry, logbookHash: sha256Hex(canonical(entry)) };
 }

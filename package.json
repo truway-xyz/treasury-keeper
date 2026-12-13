@@ -1,6 +1,6 @@
 {
-  "name": "treasury-keeper",
-  "version": "0.1.0",
+  "name": "@truway/treasury-keeper",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Backend service for Proof of Spend treasuries on Stellar: event indexer, idempotent relayer and liquidity keeper, resolving contract IDs from Caatinga artifacts.",
@@ -17,7 +17,9 @@
     "upgrade:governed": "tsx scripts/governed-upgrade.ts",
     "mcp": "tsx src/mcp.ts",
     "audit:buy": "tsx scripts/audit-buy.ts",
-    "keeper:setup": "scripts/yield-setup.sh"
+    "keeper:setup": "scripts/yield-setup.sh",
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@caatinga/core": "^3.14.2",
@@ -39,5 +41,20 @@
   },
   "engines": {
     "node": ">=22.13"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./agents": {
+      "types": "./dist/agents/index.d.ts",
+      "default": "./dist/agents/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
 }

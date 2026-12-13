@@ -54,3 +54,20 @@ describe("receipts agent", () => {
     expect(parseJudgement("{\"verdict\":\"doubtful\",\"reasons\":[],\"risk\":7}")?.risk).toBe(1);
   });
 });
+
+describe("receipts engine in Spanish", () => {
+  it("writes check details for Colombian approvers", async () => {
+    const r = await reviewReceipt(
+      {
+        expense: { id: "x", amount: 20000, currency: "COP", receiptHash: "ab", taxId: "900123456-1" },
+        line: { name: "Transporte", chart: "CO_PUC", account: "5155", currency: "COP" },
+        remaining: 38000,
+      },
+      { locale: "es", now: Date.parse("2026-12-13") },
+    );
+    expect(r.checks.find((c) => c.id === "budget_left")?.detail).toBe("Saldo del rubro: 38.000 COP; gasto: 20.000");
+    expect(r.checks.find((c) => c.id === "nit_check_digit")?.detail).toMatch(/no corresponde/);
+    expect(r.decision).toBe("hold"); // no model judgement: a person decides
+    expect(r.summary).toMatch(/Queda para una persona/);
+  });
+});
