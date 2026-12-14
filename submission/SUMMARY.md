@@ -45,7 +45,7 @@ Each entry proposes a fix, for example `ctg upload`, `ctg upgrade --record-only`
 ## Links
 
 - Repository: https://github.com/truway-xyz/treasury-keeper
-- Video: `submission/treasury-keeper-demo.mp4` (2:58, narrated; the demo is a simulated scenario running live on Stellar testnet)
+- Video: https://youtu.be/YADILWoXOgM (2:58, narrated; the demo is a simulated scenario running live on Stellar testnet)
 - Friction log: https://github.com/truway-xyz/treasury-keeper/blob/main/FRICTION_LOG.md
 - Contracts v0.5: https://github.com/truway-xyz/soroban-contracts/tree/feat/treasury-v05-agents
 - Agent proposal on testnet: https://stellar.expert/explorer/testnet/tx/e9ad40a7872d0bea711e03bf7dae9b7d631026da7acf9fa1737cc4212aab194a

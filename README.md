@@ -16,9 +16,14 @@ Deployed and versioned with Caatinga. Shipped as an update to <a href="https://t
 Entry for the Caatinga bounty <b>Backend, Automation & AI Agents</b>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/YADILWoXOgM"><img src="https://img.youtube.com/vi/YADILWoXOgM/maxresdefault.jpg" alt="Watch the 3 minute demo" width="720"></a><br>
+  <sub>Watch the demo (2:58)</sub>
+</p>
+
 | Deliverable | Where |
 |---|---|
-| Demo video (2:58, narrated) | [`submission/treasury-keeper-demo.mp4`](submission/treasury-keeper-demo.mp4) |
+| Demo video (2:58, narrated) | [youtu.be/YADILWoXOgM](https://youtu.be/YADILWoXOgM) · file [`submission/treasury-keeper-demo.mp4`](submission/treasury-keeper-demo.mp4) |
 | Slides | [`submission/treasury-keeper-slides.pdf`](submission/treasury-keeper-slides.pdf) · source [`docs/slides.html`](docs/slides.html) |
 | Friction log | [`FRICTION_LOG.md`](FRICTION_LOG.md) · [PDF](submission/caatinga-friction-log.pdf) |
 | Caatinga config and artifacts | [`caatinga.config.ts`](caatinga.config.ts) · [`caatinga.artifacts.json`](caatinga.artifacts.json) |
