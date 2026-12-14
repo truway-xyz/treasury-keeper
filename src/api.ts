@@ -88,13 +88,24 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
     if (!keeper) return reply.code(404).send({ error: "Keeper off: set AGENT_IDENTITY and deploy reserve_vault with ctg" });
     return keeper.runs();
   });
+  // Fund state takes four contract reads (about 2 s on testnet RPC). It only
+  // changes when a transaction lands, so it is served from memory until the
+  // indexer sees a new event, a simulated yield is credited, or 20 s pass.
+  let fundsCache: { stamp: string; at: number; body: object[] } | null = null;
+  const eventStamp = () => {
+    const r = db.prepare("SELECT COUNT(*) AS n, MAX(id) AS last FROM events").get() as { n: number; last: string | null };
+    return `${r.n}:${r.last ?? ""}:${resolver.get(CONTRACT).contractId}`;
+  };
   app.get("/keeper/funds", async (_req, reply) => {
     if (!keeper) return reply.code(404).send({ error: "Keeper off" });
+    const stamp = eventStamp();
+    if (fundsCache && fundsCache.stamp === stamp && Date.now() - fundsCache.at < 20_000) return fundsCache.body;
     const out = [];
     for (const f of keeper.funds()) {
       const s = await keeper.state(f);
       out.push({ ...f, ...Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) });
     }
+    fundsCache = { stamp, at: Date.now(), body: out };
     return out;
   });
   /** Runs one keeper pass now (same idempotency as the timer). */
@@ -145,6 +156,7 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
         args: { from: signer.publicKey, assets },
         signer,
       });
+      fundsCache = null;
       return reply.code(row.status === "failed" ? 409 : 200).send(publicRow(row));
     } catch (error) {
       return fail(reply, error);
