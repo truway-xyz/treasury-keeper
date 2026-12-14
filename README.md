@@ -17,8 +17,8 @@ Entry for the Caatinga bounty <b>Backend, Automation & AI Agents</b>
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/YADILWoXOgM"><img src="docs/assets/video-cover.jpg" alt="Watch the 3 minute demo" width="720"></a><br>
-  <sub>Watch the demo (2:58)</sub>
+  <a href="https://youtu.be/YADILWoXOgM"><img src="docs/assets/demo-teaser.gif" alt="Treasury Keeper demo highlights" width="760"></a><br>
+  <a href="https://youtu.be/YADILWoXOgM"><b>▶ Watch the full demo with sound (2:58)</b></a>
 </p>
 
 | Deliverable | Where |
