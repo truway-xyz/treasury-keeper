@@ -6,7 +6,7 @@
 
 # Treasury Keeper
 
-**A backend and AI agents for public-money treasuries on Soroban, deployed and versioned with Caatinga, shipped as an update to [Truway](https://truway.xyz).**
+**A backend and AI agents for audited budget treasuries on Soroban (company budgets and blockchain programs), deployed and versioned with Caatinga, shipped as an update to [Truway](https://truway.xyz).**
 
 Entry for the Caatinga *Backend, Automation & Agents* bounty.
 
@@ -32,8 +32,9 @@ Entry for the Caatinga *Backend, Automation & Agents* bounty.
 
 | What | Link |
 |---|---|
-| Treasury (`budget_treasury`, v0.5) | [`CBMXLPGY…ITO4D`](https://stellar.expert/explorer/testnet/contract/CBMXLPGYYDZCVSZKJ7YB4FJJXFQU3YMMTFPKG2E54LRB6U3SFCRITO4D) |
-| Reserve vault (SEP-56) | [`CD2MUFXV…U6R6W`](https://stellar.expert/explorer/testnet/contract/CD2MUFXVARSWDFTYIYXH35BXHEIZKUSXG2AML7PJFP7M655FZCVU6R6W) |
+| Treasury of the demo program (`budget_treasury`, v0.5) | [`CB5BLBA3…B2MNL`](https://stellar.expert/explorer/testnet/contract/CB5BLBA3NGFIK7LWPCQROUJWVNIQIGJM4XWQX7ZVCNCFS7MILQPB2MNL) |
+| Reserve vault (SEP-56) | [`CBXFJDFN…THSWV`](https://stellar.expert/explorer/testnet/contract/CBXFJDFNHTB2OVLPJDZCST7QVZ64EUI42ZZHRQKRX24RHTMUVEMTHSWV) |
+| Upgrade from v0.4 to v0.5 on the first treasury (`CBMXLPGY…ITO4D`) | see the row below |
 | Upgrade approved by the second admin | [`62d73fcc…`](https://stellar.expert/explorer/testnet/tx/62d73fcc0b3ca0d4aef23129c1a05a7614c5c9f12fee5f0602a8a4fa40f404d2) |
 | Receipts agent proposing an expense with its own key | [`e9ad40a7…`](https://stellar.expert/explorer/testnet/tx/e9ad40a7872d0bea711e03bf7dae9b7d631026da7acf9fa1737cc4212aab194a) |
 
@@ -61,8 +62,21 @@ Each decision is stored with the SHA-256 of its canonical JSON (its logbook hash
 | Upgrade script crashed mid-run, then rerun | Same proposal reused, no duplicate ([log](logs/20261212-212911-pnpm-s-upgrade-governed.log)) |
 | Expense above the on-chain balance | Flagged by the agent, not proposed |
 | Liquor charged to the transport line, wrong NIT check digit | Gemini: `inconsistent`; the agent flags it with three reasons and proposes nothing |
+| The AI model is unavailable (`503`) | The receipts agent holds the invoice for a person; it never proposes without its review |
 
 Every command's raw output is in [`logs/`](logs/) with its exit code and duration.
+
+### Real bugs found while running the demo, and their fixes
+
+Every redeploy restarts proposal ids at 1, and the demo redeployed five times. That exposed bugs that unit tests did not:
+
+| What happened | Cause | Fix |
+|---|---|---|
+| `/proposals/open` showed proposal 11 of an old contract as open on the new one | The outbox join matched on proposal id only | Scope every lookup by `contract_id` ([`src/api.ts`](src/api.ts)) |
+| An approval in Truway did nothing | Its idempotency key was `approve-13`; proposal 13 of an older contract had used it, so the relayer replayed the old result | The key carries the treasury contract id |
+| The keeper ignored new returns | Its run key hashed only the fund state, and the second invest, earn, harvest cycle reached exactly the same numbers | The run key also carries the latest indexed event ([`src/keeper.ts`](src/keeper.ts)) |
+| A refund proposal failed on the ledger | The keeper and a person created proposals at the same moment; both were simulated with the same next id | A ledger failure without a contract error is simulated again and resent under the same key, up to three times ([`src/relayer.ts`](src/relayer.ts)) |
+| The keeper proposed investing before all budget lines existed | Funds arrived before the budget was complete | Humans rejected it; the setup now funds last ([`scripts/demo-setup.sh`](scripts/demo-setup.sh)) |
 
 ## Caatinga friction
 

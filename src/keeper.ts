@@ -164,7 +164,14 @@ export class YieldKeeper {
       ? { ...planned, steps: planned.steps.filter((x) => x.kind !== "invest"), waitingOn: open }
       : planned;
     const stateJson = Object.fromEntries(Object.entries(state).map(([k, v]) => [k, typeof v === "bigint" ? v.toString() : v]));
-    const runKey = `yield:${sha256Hex(canonical({ f, vault: vaultRef.contractId, state: stateJson })).slice(0, 24)}`;
+    // The same state can come back later (invest, earn, harvest, invest again):
+    // the latest event on the treasury and the vault tells those runs apart,
+    // while a retry of an unfinished run still maps to the same key.
+    const ids = [this.resolver.get(TREASURY).contractId, vaultRef.contractId];
+    const seen = this.db
+      .prepare("SELECT COUNT(*) AS n, MAX(ledger) AS ledger FROM events WHERE contract_id IN (?, ?)")
+      .get(...ids) as { n: number; ledger: number | null };
+    const runKey = `yield:${sha256Hex(canonical({ f, vault: vaultRef.contractId, state: stateJson, seen: `${seen.n}:${seen.ledger ?? 0}` })).slice(0, 24)}`;
 
     const stored = this.db.prepare("SELECT * FROM keeper_runs WHERE run_key = ?").get(runKey) as Record<string, string> | undefined;
     if (stored) return this.view(stored, true);

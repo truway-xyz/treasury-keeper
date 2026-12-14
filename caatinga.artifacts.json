@@ -4,9 +4,9 @@
     "testnet": {
       "contracts": {
         "budget_treasury": {
-          "contractId": "CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G",
+          "contractId": "CB5BLBA3NGFIK7LWPCQROUJWVNIQIGJM4XWQX7ZVCNCFS7MILQPB2MNL",
           "wasmHash": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a",
-          "deployedAt": "2026-12-13T06:30:44.352Z",
+          "deployedAt": "2026-12-14T05:50:59.578Z",
           "sourcePath": "./vendor/soroban-contracts/contracts/budget-treasury",
           "wasmPath": "./vendor/soroban-contracts/target/wasm32v1-none/release/budget_treasury.wasm",
           "dependencies": [],
@@ -46,22 +46,70 @@
                 "timestamp": "2026-12-13T01:29:38.607Z",
                 "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
               }
+            },
+            {
+              "contractId": "CAS2IQB6WDMWTMMQHLPRVAFIFPOEXYFF5QEQSWAAX27TH4SJGEDDIG5G",
+              "wasmHash": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a",
+              "deployedAt": "2026-12-13T06:30:44.352Z",
+              "supersededAt": "2026-12-14T04:52:18.809Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "9c3670d94d30b850af243879f96f4ea1a81dbae2",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-13T06:30:44.349Z",
+                "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
+              }
+            },
+            {
+              "contractId": "CAENERKJIV7STYNF6CYYZLNZFYGUSQ237D2X4KGI7747W23JCAN37WE4",
+              "wasmHash": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a",
+              "deployedAt": "2026-12-14T04:52:18.809Z",
+              "supersededAt": "2026-12-14T05:06:02.642Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-14T04:52:18.806Z",
+                "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
+              }
+            },
+            {
+              "contractId": "CAH6JXNDM2KGQNJL5VTWOHFM64KF3SC3XJOALQN45QIQUGP674HXG5I6",
+              "wasmHash": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a",
+              "deployedAt": "2026-12-14T05:06:02.642Z",
+              "supersededAt": "2026-12-14T05:50:59.579Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-14T05:06:02.639Z",
+                "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
+              }
             }
           ],
           "upgradeStrategy": "redeploy",
           "metadata": {
-            "gitCommit": "9c3670d94d30b850af243879f96f4ea1a81dbae2",
+            "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
             "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
             "caatingaVersion": "3.14.2",
             "network": "testnet",
-            "timestamp": "2026-12-13T06:30:44.349Z",
+            "timestamp": "2026-12-14T05:50:59.574Z",
             "checksum": "729b522985c4cabe6a01b42176450bcc3138b1c408d4bf6865f2f27ec3cecc3a"
           }
         },
         "reserve_vault": {
-          "contractId": "CBQCPRKA5PRFADH3DJV2GSJIUPXKZZV3B3RY2Y27D4OY3URQUNZ6IIFD",
+          "contractId": "CBXFJDFNHTB2OVLPJDZCST7QVZ64EUI42ZZHRQKRX24RHTMUVEMTHSWV",
           "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99",
-          "deployedAt": "2026-12-13T06:30:32.988Z",
+          "deployedAt": "2026-12-14T05:50:48.700Z",
           "sourcePath": "./vendor/soroban-contracts/contracts/reserve-vault",
           "wasmPath": "./vendor/soroban-contracts/target/wasm32v1-none/release/reserve_vault.wasm",
           "dependencies": [],
@@ -84,15 +132,63 @@
                 "timestamp": "2026-12-13T01:26:52.812Z",
                 "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
               }
+            },
+            {
+              "contractId": "CBQCPRKA5PRFADH3DJV2GSJIUPXKZZV3B3RY2Y27D4OY3URQUNZ6IIFD",
+              "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99",
+              "deployedAt": "2026-12-13T06:30:32.988Z",
+              "supersededAt": "2026-12-14T04:52:04.939Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "9c3670d94d30b850af243879f96f4ea1a81dbae2",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-13T06:30:32.984Z",
+                "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+              }
+            },
+            {
+              "contractId": "CAK2LWPVJX43BTR4BFPPFSRUO37FUINRQYPUA7MJKHIM6MAFOBUTFZVE",
+              "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99",
+              "deployedAt": "2026-12-14T04:52:04.939Z",
+              "supersededAt": "2026-12-14T05:05:24.817Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-14T04:52:04.936Z",
+                "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+              }
+            },
+            {
+              "contractId": "CCPZ5THHBCN3HZTBNHW5IOXF65QGWEF6HRTAHVBDV6JH65YPWTWFV7PN",
+              "wasmHash": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99",
+              "deployedAt": "2026-12-14T05:05:24.817Z",
+              "supersededAt": "2026-12-14T05:50:48.700Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
+                "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "caatingaVersion": "3.14.2",
+                "network": "testnet",
+                "timestamp": "2026-12-14T05:05:24.813Z",
+                "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
+              }
             }
           ],
           "upgradeStrategy": "redeploy",
           "metadata": {
-            "gitCommit": "9c3670d94d30b850af243879f96f4ea1a81dbae2",
+            "gitCommit": "4a6009b09dea7e09b758a4e2e942d7bb7f381171",
             "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
             "caatingaVersion": "3.14.2",
             "network": "testnet",
-            "timestamp": "2026-12-13T06:30:32.984Z",
+            "timestamp": "2026-12-14T05:50:48.695Z",
             "checksum": "73dd6ee456d53aaeac85311bec8ad2c93e56fb041c841ac1958d628a3da09e99"
           }
         }

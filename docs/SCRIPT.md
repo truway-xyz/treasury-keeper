@@ -1,6 +1,6 @@
 # Demo video script (about 2 minutes)
 
-1. **Problem (0:00).** Public money is executed by operators who review receipts by hand, weeks later, while funds sit idle. A backend for this must send each payment exactly once, never lose a ledger event, survive contract upgrades, and use AI that cannot move money on its own.
+1. **Problem (0:00).** Companies and blockchain programs move budgets through many hands; finance and auditors reconcile invoices by hand at month end, while cash sits idle. A backend for this must send each payment exactly once, never lose a ledger event, survive contract upgrades, and use AI that cannot move money on its own.
 
 2. **Caatinga (0:20).** The budget-treasury contract is built and deployed with ctg. Its artifacts file is the release manifest: whatever code the reference treasury runs is the version every organization should run.
 

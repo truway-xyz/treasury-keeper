@@ -148,6 +148,22 @@ export class Relayer {
       )
       .run(s.key, requestHash, s.method, contractId, now(), now());
 
+    // A transaction that fails on the ledger changed nothing but the fee. When it
+    // failed without a contract error, the usual cause is a race: another
+    // transaction moved the state between simulation and execution (two
+    // proposals taking the same id). Simulating again and resending under the
+    // same key is then safe, and still sends the effect at most once.
+    for (let round = 1; ; round++) {
+      await this.buildAndSign(s);
+      const row = await this.reconcile(this.row(s.key)!);
+      const raced = row.status === "failed" && row.error === LEDGER_FAILURE;
+      if (!raced || round >= MAX_REBUILDS) return row;
+      this.log("rebuild after ledger failure", { key: s.key, round, hash: row.tx_hash });
+      this.update(s.key, { status: "pending", tx_hash: null, envelope: null, error: null });
+    }
+  }
+
+  private async buildAndSign(s: Submission): Promise<void> {
     try {
       const c = (await this.client(s.contract, s.signer)) as unknown as Record<
         string,
@@ -168,7 +184,6 @@ export class Relayer {
       this.update(s.key, { status: "failed", error: describe(error) });
       throw error;
     }
-    return this.reconcile(this.row(s.key)!);
   }
 
   /** Drives a submitted row to a final state. Safe to call any number of times. */
@@ -209,7 +224,7 @@ export class Relayer {
     } else {
       const text = JSON.stringify(toJson(final), (_k, v) => (typeof v === "object" && v && "toXDR" in v ? v.toXDR("base64") : v));
       const err = contractError(text);
-      this.update(row.idempotency_key, { status: "failed", error: err?.message ?? "Transaction failed on the ledger." });
+      this.update(row.idempotency_key, { status: "failed", error: err?.message ?? LEDGER_FAILURE });
     }
     return this.row(row.idempotency_key)!;
   }
@@ -235,6 +250,9 @@ export class Relayer {
     return out;
   }
 }
+
+const LEDGER_FAILURE = "Transaction failed on the ledger.";
+const MAX_REBUILDS = 3;
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

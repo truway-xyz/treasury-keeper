@@ -2,7 +2,7 @@
 
 ## Summary
 
-**Treasury Keeper is a backend service and AI agent runtime that operates Soroban contracts deployed with Caatinga, resolves every contract ID from Caatinga's versioned artifacts, and keeps working through a live contract upgrade.** It is built for a real product: Truway, which traces how public and donor money is executed by the organizations that spend it.
+**Treasury Keeper is a backend service and AI agent runtime that operates Soroban contracts deployed with Caatinga, resolves every contract ID from Caatinga's versioned artifacts, and keeps working through a live contract upgrade.** It is built for a real product: Truway, which brings audit and accounting to company budgets and blockchain programs: every payment tied to a budget line and a chart-of-accounts code, checked by an AI agent and approved by two people.
 
 ### How it meets the bounty
 
@@ -22,7 +22,7 @@
 - **Governed upgrades.** `ctg upgrade` assumes one admin, so we added a script that installs the WASM with Caatinga's core, has one admin propose and a second approve, verifies the code running on the ledger, and only then records the upgrade in the artifacts.
 - **AI agents with on-chain limits.** Contract v0.5 adds an Agent role: an agent can only propose the actions it was granted, within a daily cap the contract enforces, and can never approve. A person grants the role through a proposal that a second admin approves.
 - **Receipts agent (live in Truway's backend).** It reads the remaining budget from the ledger, checks duplicate receipts, the Colombian tax ID check digit and invoice dates, and asks Gemini whether the purchase fits the budget line. It proposes the expense with its own key only when everything passes; otherwise it flags it with reasons for a person. Every decision is stored in a logbook with its SHA-256 hash. **AI proposes, humans dispose.**
-- **Reserve with returns.** An allow-listed SEP-56 vault with a per-vault cap, so idle public funds can earn returns that are booked separately and refunded to the Treasury.
+- **Reserve with returns.** An allow-listed SEP-56 vault with a per-vault cap, so idle budget cash can earn returns that are booked separately and refunded to whoever funded the program.
 
 ### Failure handling evidence
 

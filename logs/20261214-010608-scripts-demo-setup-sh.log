@@ -1,0 +1,34 @@
+$ scripts/demo-setup.sh
+# cwd: .
+# started: 2026-12-14T01:06:08-04:00
+treasury CAH6JXNDM2KGQNJL5VTWOHFM64KF3SC3XJOALQN45QIQUGP674HXG5I6
+vault    CCPZ5THHBCN3HZTBNHW5IOXF65QGWEF6HRTAHVBDV6JH65YPWTWFV7PN (from artifacts)
+agent    GDPP5HPS25CVW4VXPNJ3XRURJROGCLRUWBUZQKQ2QMVMZQ56RXWRJOW5
+▸ budget-1df41429: proposal 1
+  approved: confirmed 09706f16901d658642b4a55d36afde96468b9426fa0ac1c6b8be0deb934ddbe0
+▸ budget-573c3605: proposal 2
+  approved: confirmed 547096f7830036a8be7fb3c1fac46bd871371c33c36e543a9cd552bd65e1f01d
+▸ budget-9a634ed9: proposal 3
+  approved: confirmed fd534acf5fab27591a3a924f63ed621bed24d676417d56a6454bd2252122095a
+▸ budget-fff7cdea: proposal 4
+  approved: confirmed fd848a22728b8fc13e0196683e96cf73be181e1a1091f4024a4a302b240f3a0c
+▸ budget-87235ba6: proposal 5
+  approved: confirmed d7c5d1cad70b6ed4e3ad97820f6ea9be61bb74542a943c09e802c2cffc1267c0
+▸ budget-1c1f7810: proposal 6
+  approved: confirmed 51a03e8bb3f34d066aa14f5265d461825c695937459e3fab2d9aa65939d1e16b
+▸ allow-vault: proposal 7
+  approved: confirmed 163451c048dcc0e9b11ed4aa308e2452c35f69f1186a73a835e5dcdc2af330cb
+▸ grant-agent: proposal 8
+  approved: confirmed a80ef6388264af1011b70e40781b97f43fa433233cbf682ba52b3336b25959fd
+▸ fund: the departmental fund disburses 180,000 USD
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6f07840b1c9b59ec428c6921264db2bf8bc4c341d90ef045ae59ff12b4357d9a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6f07840b1c9b59ec428c6921264db2bf8bc4c341d90ef045ae59ff12b4357d9a
+📅 CDQHJRROQMDGXBS6BCYGEZOIYC6W5EVRG4LCBRDHNEGAOHIKWNUGCOY5 - Success - Event: [{"symbol":"transfer"},{"address":"GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX"},{"address":"CAH6JXNDM2KGQNJL5VTWOHFM64KF3SC3XJOALQN45QIQUGP674HXG5I6"},{"string":"USD:GAUJZOIXQYPN4TULTAGWGKBK63O62SJPVQSEQ75KILKY2ZLRDAR36HXG"}] = {"i128":"1800000000000"}
+📅 CAH6JXNDM2KGQNJL5VTWOHFM64KF3SC3XJOALQN45QIQUGP674HXG5I6 - Success - Event: ProjectFunded (project_funded), project: "11ba5735c30fe207acc09123c265b6b050a5eaeb64b3d5001671e986904bcd71", source: "02d937a8c5779ad0405c2ca928f3fa355e97d1730982b26ca3e67a8fcb09dca6", from: "GBQMPOJN3ZNRVUJYYVIMGT437TS5T7LE33XLMAUTTGIBI7XFHPIKCEMX", amount: "1800000000000", funds: "1800000000000"
+"1800000000000"
+done: 125,000 budgeted + 10% buffer stays in cash; the keeper may propose investing the rest (42,500)
+# exit: 0
+# duration: 147s

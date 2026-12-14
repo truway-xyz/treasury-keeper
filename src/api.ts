@@ -148,7 +148,8 @@ export function buildApi({ db, resolver, indexer, relayer, signers, judge, keepe
       if (resolver.get(CONTRACT).network !== "testnet") return reply.code(403).send({ error: "Only on testnet" });
       const signer = signers.proposer();
       const assets = BigInt(req.body?.amount ?? "3000000");
-      if (assets <= 0n || assets > 100_000_000n) throw new TypeError("amount must be between 1 and 100000000 base units");
+      // Up to 100,000 units of the token per call: enough for a year on a large program.
+      if (assets <= 0n || assets > 1_000_000_000_000n) throw new TypeError("amount must be between 1 and 1000000000000 base units");
       const row = await relayer.submit({
         key: idemKey(req.headers),
         contract: "reserve_vault",

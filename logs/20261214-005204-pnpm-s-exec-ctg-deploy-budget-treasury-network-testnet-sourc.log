@@ -1,0 +1,13 @@
+$ pnpm -s exec ctg deploy budget_treasury --network testnet --source truway-admin --force --no-deps
+# cwd: .
+# started: 2026-12-14T00:52:04-04:00
+ℹ Network: testnet (flag)
+✔ Deploy complete
+
+ℹ [deployed] budget_treasury
+ℹ   Contract ID: CAENERKJIV7STYNF6CYYZLNZFYGUSQ237D2X4KGI7747W23JCAN37WE4
+ℹ Artifacts updated: caatinga.artifacts.json
+
+ℹ Bindings skipped (no frontend configured).
+# exit: 0
+# duration: 14s
