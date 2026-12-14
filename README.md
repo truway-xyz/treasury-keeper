@@ -17,7 +17,7 @@ Entry for the Caatinga bounty <b>Backend, Automation & AI Agents</b>
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/YADILWoXOgM"><img src="https://img.youtube.com/vi/YADILWoXOgM/hqdefault.jpg" alt="Watch the 3 minute demo" width="720"></a><br>
+  <a href="https://youtu.be/YADILWoXOgM"><img src="docs/assets/video-cover.jpg" alt="Watch the 3 minute demo" width="720"></a><br>
   <sub>Watch the demo (2:58)</sub>
 </p>
 
