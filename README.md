@@ -32,8 +32,8 @@ Entry for the Caatinga *Backend, Automation & Agents* bounty.
 
 | What | Link |
 |---|---|
-| Treasury of the demo program (`budget_treasury`, v0.5) | [`CB5BLBA3…B2MNL`](https://stellar.expert/explorer/testnet/contract/CB5BLBA3NGFIK7LWPCQROUJWVNIQIGJM4XWQX7ZVCNCFS7MILQPB2MNL) |
-| Reserve vault (SEP-56) | [`CBXFJDFN…THSWV`](https://stellar.expert/explorer/testnet/contract/CBXFJDFNHTB2OVLPJDZCST7QVZ64EUI42ZZHRQKRX24RHTMUVEMTHSWV) |
+| Treasury of the demo program (`budget_treasury`, v0.5) | [`CDNRVCAT…O2BCW`](https://stellar.expert/explorer/testnet/contract/CDNRVCATAM2E343GFUZFGUSRQWDK6V3P3FLWPFXBVBMXBPAN4EYO2BCW) |
+| Reserve vault (SEP-56) | [`CBNQGDCD…525YK`](https://stellar.expert/explorer/testnet/contract/CBNQGDCDI2MC2APZLGJBRIT4HIQ5NZKZCNXJ7IBI2RFJL63LFLU525YK) |
 | Upgrade from v0.4 to v0.5 on the first treasury (`CBMXLPGY…ITO4D`) | see the row below |
 | Upgrade approved by the second admin | [`62d73fcc…`](https://stellar.expert/explorer/testnet/tx/62d73fcc0b3ca0d4aef23129c1a05a7614c5c9f12fee5f0602a8a4fa40f404d2) |
 | Receipts agent proposing an expense with its own key | [`e9ad40a7…`](https://stellar.expert/explorer/testnet/tx/e9ad40a7872d0bea711e03bf7dae9b7d631026da7acf9fa1737cc4212aab194a) |
